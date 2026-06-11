@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Loop Interactive ERD & Database Catalog</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js for Dynamic Diagram Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <!-- jsPDF & html2canvas for Vector PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #06070a;
+            --bg-deep: #0b0d14;
+            --bg-card: rgba(15, 20, 32, 0.45);
+            --bg-card-hover: rgba(22, 30, 49, 0.65);
+            --border-color: rgba(255, 255, 255, 0.05);
+            --border-color-glow: rgba(16, 185, 129, 0.15);
+            --primary: #10b981;
+            --primary-glow: rgba(16, 185, 129, 0.4);
+            --secondary: #8b5cf6;
+            --secondary-glow: rgba(139, 92, 246, 0.4);
+            --accent-blue: #0284c7;
+            --text-main: #f4f4f7;
+            --text-muted: #94a3b8;
+            --text-glow: #e2e8f0;
+            --glass-blur: blur(16px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', 'Inter', 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(6, 7, 10, 1) 0%, rgba(6, 7, 10, 0.95) 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* App Layout */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Header Banner */
+        header {
+            background: rgba(11, 13, 20, 0.7);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-title-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-sphere {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            box-shadow: 0 0 20px var(--primary-glow);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .header-text h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #ffffff, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .lang-switch-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .lang-switch-btn:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--border-color-glow);
+            background: var(--bg-card-hover);
+        }
+
+        /* Main Workspace split screen */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Side: Table List Side-Navigator */
+        .side-nav {
+            width: 320px;
+            min-width: 320px;
+            background: rgba(9, 11, 18, 0.4);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px 10px 38px;
+            color: #fff;
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 13px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .category-header {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin: 16px 0 8px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-header::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, rgba(16, 185, 129, 0.2), transparent);
+            margin-left: 10px;
+        }
+
+        .table-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .table-item:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateX(4px);
+        }
+
+        .table-item.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(139, 92, 246, 0.05));
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.08);
+        }
+
+        .table-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .table-icon-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .table-item:hover .table-icon-badge {
+            color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .table-item.active .table-icon-badge {
+            color: #fff;
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .table-name-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-item-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .table-item-desc {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .table-fields-count {
+            font-size: 0.68rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Center Canvas: Visual Diagram Viewer */
+        .diagram-canvas {
+            flex: 1;
+            background: #040508;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .canvas-toolbar {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            display: flex;
+            gap: 8px;
+            z-index: 5;
+            background: rgba(11, 13, 20, 0.8);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .toolbar-btn {
+            background: transparent;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .toolbar-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .toolbar-btn.active {
+            color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .diagram-view {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            padding: 40px;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .diagram-view:active {
+            cursor: grabbing;
+        }
+
+        /* Interactive details panel on right */
+        .details-panel {
+            width: 480px;
+            min-width: 480px;
+            background: rgba(9, 11, 18, 0.6);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .panel-placeholder {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px;
+            border: 1px dashed var(--border-color);
+            border-radius: 16px;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .panel-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: bounce 3s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .panel-placeholder h3 {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .panel-placeholder p {
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Dynamic Table Details styling */
+        .selected-table-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .panel-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+
+        .panel-badge.category {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--secondary);
+            border-color: rgba(139, 92, 246, 0.2);
+        }
+
+        .panel-badge.rows {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .selected-table-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .selected-table-title-ar {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .table-desc-text {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        /* Tabs Navigation */
+        .panel-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s ease;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Data Dictionary Table Grid */
+        .dict-row {
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .dict-row:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .dict-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .dict-col-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .key-badge {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 4px;
+            color: #fff;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .key-badge.pk {
+            background: #d97706;
+            box-shadow: 0 0 8px rgba(217, 119, 6, 0.4);
+        }
+
+        .key-badge.fk {
+            background: #3b82f6;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+        }
+
+        .key-badge.uk {
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        .dict-col-type {
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: var(--secondary);
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .dict-desc-en {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .dict-desc-ar {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            line-height: 1.4;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .dict-extra-constraint {
+            font-size: 0.65rem;
+            color: #e2e8f0;
+            opacity: 0.6;
+            font-family: monospace;
+            margin-top: 4px;
+        }
+
+        /* SQL Syntax Highlighted Container */
+        .sql-container {
+            background: #020305;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            position: relative;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .sql-container pre {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #a7f3d0;
+            white-space: pre-wrap;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            color: #fff;
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        /* Relationships tab */
+        .relations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .relation-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .relation-flow {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .relation-entity {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: #fff;
+        }
+
+        .relation-entity.highlight {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .relation-arrow {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .relation-type-badge {
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            border: 1px solid var(--border-color);
+        }
+
+        .relation-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Export Options Panel */
+        .export-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn.secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .action-btn.primary {
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .action-btn.primary:hover {
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Mermaid Graph Styles Overrides for Dark Mode */
+        .mermaid svg {
+            background-color: transparent !important;
+            max-width: 100% !important;
+        }
+        
+        .mermaid .node rect {
+            fill: #0c0e18 !important;
+            stroke: #1e293b !important;
+            stroke-width: 1.5px !important;
+        }
+
+        .mermaid .node .label {
+            color: #cbd5e1 !important;
+        }
+
+        .mermaid .edgePath .path {
+            stroke: #475569 !important;
+            stroke-width: 1.5px !important;
+        }
+        
+        .mermaid .edgeLabel rect {
+            fill: #06070a !important;
+        }
+        
+        .mermaid .edgeLabel span {
+            color: #94a3b8 !important;
+            font-size: 11px !important;
+        }
+
+        /* Float Badge Alert */
+        .copy-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(16, 185, 129, 0.95);
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+            z-index: 100;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .copy-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Arabic Right-to-Left modifications */
+        body.rtl-mode {
+            direction: rtl;
+        }
+        
+        body.rtl-mode .side-nav {
+            border-right: none;
+            border-left: 1px solid var(--border-color);
+        }
+        
+        body.rtl-mode .details-panel {
+            border-left: none;
+            border-right: 1px solid var(--border-color);
+        }
+        
+        body.rtl-mode .search-box input {
+            padding: 10px 38px 10px 12px;
+        }
+        
+        body.rtl-mode .search-box i {
+            left: auto;
+            right: 14px;
+        }
+
+        body.rtl-mode .table-item:hover {
+            transform: translateX(-4px);
+        }
+
+        body.rtl-mode .dict-desc-ar {
+            text-align: right;
+        }
+
+        body.rtl-mode .dict-desc-en {
+            text-align: left;
+            direction: ltr;
+        }
+
+        /* Print Media Overrides for High-Quality Vector PDF Printing */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .side-nav, .details-panel, header, .canvas-toolbar, .logo-sphere, .export-footer, #toast-alert {
+                display: none !important;
+            }
+            .workspace {
+                display: block !important;
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .diagram-canvas {
+                border: none !important;
+                background: white !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .diagram-view {
+                padding: 0 !important;
+                overflow: visible !important;
+                background: white !important;
+            }
+            .mermaid svg {
+                filter: invert(1) hue-rotate(180deg) !important; /* Converts dark theme to light theme for printing */
+                max-width: 100% !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="header-title-box">
+                <div class="logo-sphere">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div class="header-text">
+                    <h1 id="title-main">E-Loop Interactive Schema & ERD</h1>
+                    <p id="title-sub">Graduation Project 2026 • Database Dictionary & Relationship Matrix</p>
+                </div>
+            </div>
+            <div>
+                <button class="lang-switch-btn" onclick="toggleLanguage()">
+                    <i class="fa-solid fa-earth-americas"></i>
+                    <span id="lang-btn-text">العربية</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            
+            <!-- Left Side Navigation (Tables) -->
+            <div class="side-nav">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="table-search" placeholder="Search tables or columns..." onkeyup="filterTables()">
+                </div>
+                
+                <div id="table-list-container">
+                    <!-- Categorized lists will be injected here by JS -->
+                </div>
+            </div>
+
+            <!-- Center Canvas: Diagram Viewer -->
+            <div class="diagram-canvas">
+                <div class="canvas-toolbar">
+                    <button class="toolbar-btn active" title="Fit to Screen" onclick="resetZoom()">
+                        <i class="fa-solid fa-compress"></i>
+                    </button>
+                    <button class="toolbar-btn" title="Zoom In" onclick="zoom(0.1)">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button class="toolbar-btn" title="Zoom Out" onclick="zoom(-0.1)">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button class="toolbar-btn" title="Export Mermaid Syntax" onclick="copyMermaid()">
+                        <i class="fa-solid fa-code"></i>
+                    </button>
+                    <button class="toolbar-btn" id="toolbar-pdf-btn" title="Download Diagram as PDF" onclick="downloadPDF()">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </button>
+                </div>
+                
+                <div class="diagram-view" id="diagram-container">
+                    <!-- Mermaid visual rendered diagram -->
+                    <pre class="mermaid" id="mermaid-code">
+erDiagram
+    users ||--o{ user_devices : "owns"
+    users ||--|| user_wallet : "has"
+    users ||--o{ transactions : "performs"
+    users ||--o{ user_redemptions : "redeems"
+    users ||--o{ ai_predictions : "triggers"
+    users ||--o{ audit_log : "generates"
+    users ||--o{ recycling_events : "creates"
+    
+    device_categories ||--o{ device_models : "categorizes"
+    device_brands ||--o{ device_models : "manufactures"
+    
+    device_models ||--o{ user_devices : "instantiates"
+    device_models ||--o{ market_prices : "has prices"
+    device_models ||--o{ ai_training_data : "trains"
+    
+    user_devices ||--o{ recycling_records : "undergoes"
+    
+    recycling_centers ||--o{ recycling_records : "processes"
+    
+    recycling_records ||--o{ recycling_events : "logs timeline"
+    
+    rewards ||--o{ user_redemptions : "cataloged"
+
+    users {
+        int id PK
+        string name
+        string email UK
+        string phone
+        string password_hash
+        text address
+        string city
+        string country
+        enum user_type
+        timestamp created_at
+        timestamp updated_at
+    }
+    device_categories {
+        int id PK
+        string name
+        text description
+        string icon
+    }
+    device_brands {
+        int id PK
+        string name
+        string logo_url
+        string country
+        string website
+    }
+    device_models {
+        int id PK
+        int category_id FK
+        int brand_id FK
+        string model_name
+        int release_year
+        decimal screen_size
+        json storage_options
+        json color_options
+        decimal weight
+        decimal base_value
+        int eco_score
+        int recyclability_score
+    }
+    user_devices {
+        int id PK
+        int user_id FK
+        int device_model_id FK
+        string serial_number
+        int condition_rating
+        decimal estimated_value
+        enum status
+    }
+    recycling_records {
+        int id PK
+        int user_device_id FK
+        int recycling_center_id FK
+        string tracking_id UK
+        enum current_status
+        decimal final_value
+        decimal co2_saved
+    }
+    user_wallet {
+        int id PK
+        int user_id FK
+        int points_balance
+        decimal cash_balance
+        int level
+    }
+    transactions {
+        int id PK
+        int user_id FK
+        enum transaction_type
+        decimal amount
+        int points
+        enum status
+    }
+                    </pre>
+                </div>
+            </div>
+
+            <!-- Right Side Panel: Schema Dictionary Detail -->
+            <div class="details-panel" id="details-panel-view">
+                
+                <div class="panel-placeholder" id="placeholder-box">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <h3 id="ph-title">No Table Selected</h3>
+                    <p id="ph-desc">Click on any table in the list or the diagram to inspect its schema columns, keys, indexes, relational logic, and production SQL setup.</p>
+                </div>
+
+                <div id="table-details-box" style="display: none;">
+                    <div class="selected-table-header">
+                        <div class="badge-row">
+                            <span class="panel-badge category" id="info-category">Category</span>
+                            <span class="panel-badge rows" id="info-keys">Keys</span>
+                        </div>
+                        <h2 class="selected-table-title" id="info-name-en">table_name</h2>
+                        <span class="selected-table-title-ar" id="info-name-ar">اسم الجدول</span>
+                        <p class="table-desc-text" id="info-desc">Detailed descriptions of what this table does in the E-Loop infrastructure.</p>
+                    </div>
+
+                    <!-- Navigation Tabs for Details -->
+                    <div class="panel-tabs">
+                        <button class="tab-btn active" id="tab-dict-lbl" onclick="switchTab('dict')">Dictionary</button>
+                        <button class="tab-btn" id="tab-relations-lbl" onclick="switchTab('relations')">Relations</button>
+                        <button class="tab-btn" id="tab-sql-lbl" onclick="switchTab('sql')">DDL SQL</button>
+                    </div>
+
+                    <!-- Tab 1: Dictionary -->
+                    <div class="tab-content active" id="tab-content-dict">
+                        <div id="dict-rows-container">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Relations -->
+                    <div class="tab-content" id="tab-content-relations">
+                        <div class="relations-list" id="relations-rows-container">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: DDL SQL -->
+                    <div class="tab-content" id="tab-content-sql">
+                        <div class="sql-container">
+                            <button class="copy-btn" title="Copy SQL" onclick="copySQL()">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <pre><code id="sql-code-block">CREATE TABLE...</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Export/Report Suite actions -->
+                    <div class="export-footer">
+                        <button class="action-btn secondary" id="btn-copy-mermaid" onclick="copyMermaid()">
+                            <i class="fa-solid fa-circle-nodes"></i> Mermaid Code
+                        </button>
+                        <button class="action-btn primary" id="btn-print" onclick="window.print()">
+                            <i class="fa-solid fa-file-pdf"></i> Export to PDF
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Alert -->
+    <div class="copy-toast" id="toast-alert">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-text">Copied to clipboard successfully!</span>
+    </div>
+
+    <!-- Main JS Application Logic -->
+    <script>
+        // Mermaid Init
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            themeVariables: {
+                primaryColor: '#0c0e18',
+                primaryTextColor: '#cbd5e1',
+                lineColor: '#334155',
+                primaryBorderColor: '#1e293b'
+            }
+        });
+
+        // Application State
+        let isArabic = false;
+        let selectedTableName = null;
+        let zoomScale = 1.0;
+
+        // Categorized Database Metadata
+        const databaseSchema = {
+            "User Management (إدارة الحسابات)": {
+                users: {
+                    nameAr: "المستخدمون (users)",
+                    icon: "👤",
+                    descEn: "Stores registered profiles for individuals and businesses, securing password hashes and contact locations.",
+                    descAr: "يخزن الحسابات الشخصية للمستخدمين الأفراد والشركات، مع تأمين كلمات المرور ومواقع الاتصال.",
+                    sql: `CREATE TABLE users (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    name VARCHAR(255) NOT NULL,\n    email VARCHAR(255) UNIQUE NOT NULL,\n    phone VARCHAR(20),\n    password_hash VARCHAR(255),\n    address TEXT,\n    city VARCHAR(100),\n    country VARCHAR(100) DEFAULT 'Egypt',\n    user_type ENUM('individual', 'business') DEFAULT 'individual',\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Primary key, unique identifier.", descAr: "المعرف الفريد والأساسي للمستخدم." },
+                        { name: "name", type: "VARCHAR(255)", key: "", extra: "NOT NULL", descEn: "Full name or business corporation title.", descAr: "الاسم الكامل للمستخدم أو اسم الشركة." },
+                        { name: "email", type: "VARCHAR(255)", key: "UK", extra: "NOT NULL", descEn: "Unique login email address.", descAr: "البريد الإلكتروني الفريد والخاص بتسجيل الدخول." },
+                        { name: "phone", type: "VARCHAR(20)", key: "", extra: "NULL", descEn: "Mobile or contact phone number.", descAr: "رقم الهاتف المحمول للتواصل." },
+                        { name: "password_hash", type: "VARCHAR(255)", key: "", extra: "NULL", descEn: "Secure BCrypt cryptographic password hash.", descAr: "الرمز السري للمرور المشفر بطريقة أمنية تفصيلية." },
+                        { name: "address", type: "TEXT", key: "", extra: "NULL", descEn: "Physical street address for operations.", descAr: "العنوان الفعلي لاستلام الشحنات وتوصيل المكافآت." },
+                        { name: "city", type: "VARCHAR(100)", key: "", extra: "NULL", descEn: "Resident city.", descAr: "مدينة الإقامة." },
+                        { name: "country", type: "VARCHAR(100)", key: "", extra: "DEFAULT 'Egypt'", descEn: "Resident country.", descAr: "بلد الإقامة الافتراضي." },
+                        { name: "user_type", type: "ENUM", key: "", extra: "DEFAULT 'individual'", descEn: "Type of account: 'individual' or 'business'.", descAr: "نوع الحساب: 'individual' (فرد) أو 'business' (شركة)." },
+                        { name: "created_at", type: "TIMESTAMP", key: "", extra: "CURRENT_TIMESTAMP", descEn: "Time account was created.", descAr: "تاريخ وساعة إنشاء الحساب." }
+                    ],
+                    relations: [
+                        { parent: "", child: "user_devices", type: "1:N", desc: "User registers multiple electronics / المستخدم يمتلك ويسجل أجهزة متعددة" },
+                        { parent: "", child: "user_wallet", type: "1:1", desc: "User has a single green economy wallet / المستخدم يملك محفظة مالية بيئية واحدة" },
+                        { parent: "", child: "transactions", type: "1:N", desc: "User logs points/cash transfers / المستخدم يجري عمليات نقل نقاط وأموال متعددة" }
+                    ]
+                },
+                user_wallet: {
+                    nameAr: "محفظة المستخدم (user_wallet)",
+                    icon: "👛",
+                    descEn: "Manages users' cumulative rewards points balance, cash balances, levels, and career metrics.",
+                    descAr: "تدير محفظة النقاط الخضراء التراكمية، الرصيد المالي الكاش، المستوى البيئي والمكاسب الإجمالية.",
+                    sql: `CREATE TABLE user_wallet (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    user_id INT FOREIGN KEY REFERENCES users(id),\n    points_balance INT DEFAULT 0,\n    cash_balance DECIMAL(10,2) DEFAULT 0.00,\n    currency VARCHAR(3) DEFAULT 'USD',\n    level INT DEFAULT 1,\n    total_earned INT DEFAULT 0,\n    total_spent INT DEFAULT 0,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Wallet record identifier.", descAr: "المعرف الفريد للمحفظة المخصصة." },
+                        { name: "user_id", type: "INT", key: "FK", extra: "REFERENCES users(id)", descEn: "Owner user account.", descAr: "معرف المستخدم صاحب المحفظة." },
+                        { name: "points_balance", type: "INT", key: "", extra: "DEFAULT 0", descEn: "Current redeemable points balance (Non-negative).", descAr: "النقاط الخضراء المتاحة للاسترداد حالياً." },
+                        { name: "cash_balance", type: "DECIMAL(10,2)", key: "", extra: "DEFAULT 0.00", descEn: "Current available cash.", descAr: "الرصيد المالي الكاش المتاح للسحب." },
+                        { name: "currency", type: "VARCHAR(3)", key: "", extra: "DEFAULT 'USD'", descEn: "Default wallet currency.", descAr: "العملة الافتراضية للمحفظة." },
+                        { name: "level", type: "INT", key: "", extra: "DEFAULT 1", descEn: "Eco recycling level status.", descAr: "المستوى البيئي لتقييم نشاط إعادة التدوير." }
+                    ],
+                    relations: [
+                        { parent: "users", child: "", type: "1:1", desc: "Wallet belongs to one user / المحفظة مخصصة لمستخدم واحد فقط" }
+                    ]
+                },
+                transactions: {
+                    nameAr: "المعاملات المالية (transactions)",
+                    icon: "💸",
+                    descEn: "Logs all points and cash events (earned from recycling, cashed out, or spent on catalog vouchers).",
+                    descAr: "سجل لجميع حركات النقاط والأموال (مكتسبة من تدوير، مسحوبة كاش، أو منققة على مكافآت).",
+                    sql: `CREATE TABLE transactions (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    user_id INT FOREIGN KEY REFERENCES users(id),\n    transaction_type ENUM('earned', 'spent', 'charged', 'cashed_out') DEFAULT 'earned',\n    amount DECIMAL(10,2),\n    points INT,\n    description TEXT,\n    reference_id VARCHAR(100),\n    reference_type ENUM('recycling', 'charge', 'redemption', 'cash_out'),\n    status ENUM('pending', 'completed', 'failed') DEFAULT 'pending',\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Transaction ledger identifier.", descAr: "معرف المعاملة الحركية الفريد." },
+                        { name: "user_id", type: "INT", key: "FK", extra: "REFERENCES users(id)", descEn: "Recipient/sender user.", descAr: "معرف المستخدم صاحب العملية." },
+                        { name: "transaction_type", type: "ENUM", key: "", extra: "NOT NULL", descEn: "Type: 'earned', 'spent', 'cashed_out'.", descAr: "نوع العملية (اكتساب، إنفاق، سحب كاش)." },
+                        { name: "amount", type: "DECIMAL(10,2)", key: "", extra: "NULL", descEn: "Cash value in system.", descAr: "القيمة المالية للعملية الكاش (إن وجدت)." },
+                        { name: "points", type: "INT", key: "", extra: "NULL", descEn: "Points transferred.", descAr: "عدد النقاط المنقولة بالعملية." }
+                    ],
+                    relations: [
+                        { parent: "users", child: "", type: "1:N", desc: "User executes multiple transactions / المستخدم يجري معاملات حركية متعددة" }
+                    ]
+                }
+            },
+            "Device Catalog (كتالوج الأجهزة)": {
+                device_categories: {
+                    nameAr: "تصنيفات الأجهزة (device_categories)",
+                    icon: "📱",
+                    descEn: "Stores broad equipment categories like Smartphones, Laptops, Tablets, and Headwear.",
+                    descAr: "يخزن التصنيفات الكبرى للأجهزة مثل الهواتف الذكية، الحواسيب المحمولة، والسماعات.",
+                    sql: `CREATE TABLE device_categories (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    name VARCHAR(100) NOT NULL,\n    description TEXT,\n    icon VARCHAR(50),\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Category unique identifier.", descAr: "المعرف الفريد للتصنيف المخصص." },
+                        { name: "name", type: "VARCHAR(100)", key: "", extra: "NOT NULL", descEn: "Category name (e.g. Smartphone).", descAr: "اسم التصنيف (مثل: هاتف ذكي)." },
+                        { name: "description", type: "TEXT", key: "", extra: "NULL", descEn: "Category properties and guidance.", descAr: "الوصف التفصيلي للتصنيف ونوعية الأجهزة التابعة له." }
+                    ],
+                    relations: [
+                        { parent: "", child: "device_models", type: "1:N", desc: "Category groups multiple specific hardware models / التصنيف يحتوي على موديلات أجهزة متعددة" }
+                    ]
+                },
+                device_brands: {
+                    nameAr: "العلامات التجارية (device_brands)",
+                    icon: "🏢",
+                    descEn: "Stores electronics manufacturers (Apple, Samsung, Dell) including origin country and logo.",
+                    descAr: "يخزن العلامات التجارية للشركات المصنعة (أبل، سامسونج، ديل) مع بلد المنشأ والشعار.",
+                    sql: `CREATE TABLE device_brands (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    name VARCHAR(100) NOT NULL,\n    logo_url VARCHAR(255),\n    country VARCHAR(100),\n    website VARCHAR(255),\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Brand record unique identifier.", descAr: "المعرف الفريد للشركة المصنعة." },
+                        { name: "name", type: "VARCHAR(100)", key: "", extra: "NOT NULL", descEn: "Brand name (e.g. Samsung).", descAr: "اسم الشركة المصنعة (مثل: سامسونج)." },
+                        { name: "country", type: "VARCHAR(100)", key: "", extra: "NULL", descEn: "Country of manufacturing headquarters.", descAr: "بلد المقر الرئيسي للشركة." }
+                    ],
+                    relations: [
+                        { parent: "", child: "device_models", type: "1:N", desc: "Brand produces multiple specific hardware models / الشركة تصنع موديلات أجهزة متعددة" }
+                    ]
+                },
+                device_models: {
+                    nameAr: "موديلات الأجهزة (device_models)",
+                    icon: "⚙️",
+                    descEn: "Catalog of detailed models, storing hardware specs, recyclability scores, and baseline market values.",
+                    descAr: "كتالوج موديلات الأجهزة التفصيلية، يحتوي على مواصفات العتاد، نسب التدوير، والأسعار الأساسية.",
+                    sql: `CREATE TABLE device_models (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    category_id INT FOREIGN KEY REFERENCES device_categories(id),\n    brand_id INT FOREIGN KEY REFERENCES device_brands(id),\n    model_name VARCHAR(255) NOT NULL,\n    release_year INT,\n    screen_size DECIMAL(4,1),\n    storage_options JSON,\n    color_options JSON,\n    weight DECIMAL(6,2),\n    dimensions JSON,\n    base_value DECIMAL(10,2),\n    eco_score INT CHECK (eco_score BETWEEN 0 AND 100),\n    recyclability_score INT CHECK (recyclability_score BETWEEN 0 AND 100),\n    materials JSON,\n    image_urls JSON,\n    specifications JSON,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Model catalog identifier.", descAr: "معرف الموديل المرجعي الفريد." },
+                        { name: "category_id", type: "INT", key: "FK", extra: "REFERENCES categories", descEn: "Parent category link.", descAr: "معرف التصنيف التابع له الجهاز." },
+                        { name: "brand_id", type: "INT", key: "FK", extra: "REFERENCES brands", descEn: "Parent brand link.", descAr: "معرف الشركة المصنعة للجهاز." },
+                        { name: "model_name", type: "VARCHAR(255)", key: "", extra: "NOT NULL", descEn: "Commercial name (e.g. iPad Pro).", descAr: "الاسم التجاري للموديل (مثل: iPad Pro)." },
+                        { name: "base_value", type: "DECIMAL(10,2)", key: "", extra: "NULL", descEn: "Original mint condition baseline value.", descAr: "السعر التقديري المرجعي للجهاز وهو في حالة الجديد." },
+                        { name: "eco_score", type: "INT", key: "", extra: "CHECK (0-100)", descEn: "Environmental conservation footprint score.", descAr: "مؤشر الحفاظ على البيئة وتقليل الانبعاثات." },
+                        { name: "recyclability_score", type: "INT", key: "", extra: "CHECK (0-100)", descEn: "Percentage of recyclable components.", descAr: "نسبة المواد القابلة للاستخلاص وإعادة التدوير." }
+                    ],
+                    relations: [
+                        { parent: "device_categories", child: "", type: "N:1", desc: "Model has one category / الموديل يتبع لتصنيف رئيسي واحد" },
+                        { parent: "device_brands", child: "", type: "N:1", desc: "Model has one manufacturer brand / الموديل يتبع لعلامة تجارية واحدة" },
+                        { parent: "", child: "user_devices", type: "1:N", desc: "Users register instances of this model / المستخدمون يسجلون نسخاً من هذا الموديل" }
+                    ]
+                }
+            },
+            "User Inventory (أجهزة المستخدمين)": {
+                user_devices: {
+                    nameAr: "أجهزة المستخدمين (user_devices)",
+                    icon: "🔌",
+                    descEn: "Physical devices registered or scanned by users. Stores specific conditions, serial numbers, and active status.",
+                    descAr: "الأجهزة المادية المسجلة والممسوحة بواسطة المستخدمين. تخزن الحالة الفعلية، الرقم التسلسلي، والحالة الحالية.",
+                    sql: `CREATE TABLE user_devices (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    user_id INT FOREIGN KEY REFERENCES users(id),\n    device_model_id INT FOREIGN KEY REFERENCES device_models(id),\n    serial_number VARCHAR(100),\n    condition_rating INT CHECK (condition_rating BETWEEN 1 AND 5),\n    condition_notes TEXT,\n    estimated_value DECIMAL(10,2),\n    images JSON,\n    description TEXT,\n    status ENUM('active', 'sold', 'recycled', 'lost') DEFAULT 'active',\n    purchase_date DATE,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Physical item identifier.", descAr: "المعرف الفريد للجهاز الفعلي المملوك." },
+                        { name: "user_id", type: "INT", key: "FK", extra: "REFERENCES users", descEn: "Owner of the device.", descAr: "معرف المستخدم مالك هذا الجهاز." },
+                        { name: "device_model_id", type: "INT", key: "FK", extra: "REFERENCES models", descEn: "Associated catalog model properties.", descAr: "موديل الجهاز المرجعي من كتالوج المواصفات." },
+                        { name: "condition_rating", type: "INT", key: "", extra: "CHECK (1-5)", descEn: "Evaluated rating (1 = broken, 5 = mint).", descAr: "تقييم حالة الجهاز الفنية من 1 (تالف بالكامل) إلى 5 (جديد)." },
+                        { name: "estimated_value", type: "DECIMAL(10,2)", key: "", extra: "NULL", descEn: "Real-time estimated value.", descAr: "القيمة المالية المقدرة حالياً بناءً على تقييم الحالة." }
+                    ],
+                    relations: [
+                        { parent: "users", child: "", type: "N:1", desc: "Device owned by a user / الجهاز مملوك ومسجل لحساب مستخدم" },
+                        { parent: "device_models", child: "", type: "N:1", desc: "Device represents an instance of catalog model / الجهاز يطابق موديل مرجعي بالكتالوج" },
+                        { parent: "", child: "recycling_records", type: "1:N", desc: "Device undergoes recycling logistics / الجهاز يمر بمراحل لوجستية لإعادة التدوير" }
+                    ]
+                },
+                market_prices: {
+                    nameAr: "أسعار السوق الحركية (market_prices)",
+                    icon: "📈",
+                    descEn: "Stores historical pricing metrics generated by the pricing engine depending on model conditions.",
+                    descAr: "يخزن بيانات الأسعار المتغيرة وتاريخ تسعير الأجهزة حسب درجات الحالة الفنية المختلفة.",
+                    sql: `CREATE TABLE market_prices (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    device_model_id INT FOREIGN KEY REFERENCES device_models(id),\n    condition_rating INT CHECK (condition_rating BETWEEN 1 AND 5),\n    market_value DECIMAL(10,2),\n    currency VARCHAR(3) DEFAULT 'USD',\n    source VARCHAR(100),\n    date_effective DATE,\n    expires_at DATE,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Price record unique identifier.", descAr: "المعرف الفريد لسجل السعر الحركي." },
+                        { name: "device_model_id", type: "INT", key: "FK", extra: "REFERENCES models", descEn: "Target model properties.", descAr: "معرف الموديل المرتبط بالسعر." }
+                    ],
+                    relations: [
+                        { parent: "device_models", child: "", type: "N:1", desc: "Price entry belongs to one catalog model / السعر مسجل لموديل جهاز معين" }
+                    ]
+                }
+            },
+            "Recycling & Logistics (العمليات واللوجستيات)": {
+                recycling_centers: {
+                    nameAr: "مراكز التدوير (recycling_centers)",
+                    icon: "♻️",
+                    descEn: "Collection partner facilities, storing location coordinates, contacts, services, and operational hours.",
+                    descAr: "مرافق ومراكز التجميع الشريكة، تخزن إحداثيات الموقع، جهات الاتصال، الخدمات المتاحة ومواعيد العمل.",
+                    sql: `CREATE TABLE recycling_centers (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    name VARCHAR(255) NOT NULL,\n    address TEXT NOT NULL,\n    city VARCHAR(100),\n    latitude DECIMAL(10,8),\n    longitude DECIMAL(11,8),\n    phone VARCHAR(20),\n    email VARCHAR(255),\n    operating_hours JSON,\n    services_offered JSON,\n    rating DECIMAL(3,2),\n    is_active BOOLEAN DEFAULT TRUE,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Center unique identifier.", descAr: "المعرف الفريد لمركز التجميع." },
+                        { name: "name", type: "VARCHAR(255)", key: "", extra: "NOT NULL", descEn: "Facility title name.", descAr: "اسم مركز إعادة التدوير." },
+                        { name: "latitude", type: "DECIMAL(10,8)", key: "", extra: "NULL", descEn: "GPS latitude coordinate.", descAr: "الإحداثي الجغرافي: خط العرض." },
+                        { name: "longitude", type: "DECIMAL(11,8)", key: "", extra: "NULL", descEn: "GPS longitude coordinate.", descAr: "الإحداثي الجغرافي: خط الطول." }
+                    ],
+                    relations: [
+                        { parent: "", child: "recycling_records", type: "1:N", desc: "Center processes multiple recycling records / المركز يستقبل ويعالج شحنات أجهزة متعددة" }
+                    ]
+                },
+                recycling_records: {
+                    nameAr: "عمليات التدوير (recycling_records)",
+                    icon: "📦",
+                    descEn: "Tracks full recycling logistics (courier pickups, transit, quality check, environmental CO2 indicators).",
+                    descAr: "يتتبع المراحل اللوجستية بالكامل (استلام المندوب، الشحن، فحص الجودة ومؤشرات الحفاظ البيئي).",
+                    sql: `CREATE TABLE recycling_records (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    user_device_id INT FOREIGN KEY REFERENCES user_devices(id),\n    recycling_center_id INT FOREIGN KEY REFERENCES recycling_centers(id),\n    tracking_id VARCHAR(50) UNIQUE NOT NULL,\n    pickup_address TEXT,\n    pickup_scheduled_time DATETIME,\n    pickup_completed_time DATETIME,\n    facility_arrival_time DATETIME,\n    current_status ENUM('submitted', 'picked_up', 'in_transit', 'processing', 'quality_check', 'completed', 'cancelled') DEFAULT 'submitted',\n    notes TEXT,\n    final_value DECIMAL(10,2),\n    materials_recovered JSON,\n    co2_saved DECIMAL(6,2),\n    trees_equivalent DECIMAL(6,2),\n    certificate_url VARCHAR(255),\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Recycling tracking record key.", descAr: "معرف عملية إعادة التدوير الجارية." },
+                        { name: "user_device_id", type: "INT", key: "FK", extra: "REFERENCES user_devices", descEn: "Recycled physical device item.", descAr: "معرف جهاز المستخدم الجاري شحنه وتدويره." },
+                        { name: "recycling_center_id", type: "INT", key: "FK", extra: "REFERENCES recycling_centers", descEn: "Processing center facility.", descAr: "معرف المركز المستلم للشحنة الفعلي." },
+                        { name: "tracking_id", type: "VARCHAR(50)", key: "UK", extra: "NOT NULL", descEn: "Unique shipment tracking code.", descAr: "رقم التتبع الفريد للشحنة لإظهار خط السير." }
+                    ],
+                    relations: [
+                        { parent: "user_devices", child: "", type: "N:1", desc: "Recycling record maps to one user device / عملية الشحن تتبع لجهاز مستخدم مسجل" },
+                        { parent: "recycling_centers", child: "", type: "N:1", desc: "Recycling record maps to one processing center / العملية تنتهي في مركز تجميع محدد" },
+                        { parent: "", child: "recycling_events", type: "1:N", desc: "Record logs multiple tracking timeline events / العملية تسجل حركات لوجستية متسلسلة" }
+                    ]
+                },
+                recycling_events: {
+                    nameAr: "أحداث التتبع (recycling_events)",
+                    icon: "📍",
+                    descEn: "Logs real-time timeline tracking updates (GPS, status changes, notes, photos) for logistics transparency.",
+                    descAr: "يسجل حركات تتبع الشحنة المباشرة (الموقع الجغرافي، تغير الحالة، الملاحظات والصور) للشفافية.",
+                    sql: `CREATE TABLE recycling_events (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    recycling_record_id INT FOREIGN KEY REFERENCES recycling_records(id),\n    event_type ENUM('status_change', 'location_update', 'note_added', 'photo_uploaded') DEFAULT 'status_change',\n    event_data JSON,\n    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n    created_by INT FOREIGN KEY REFERENCES users(id)\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Event timeline ID.", descAr: "معرف حركة التتبع الفريدة." },
+                        { name: "recycling_record_id", type: "INT", key: "FK", extra: "REFERENCES records", descEn: "Parent recycling process.", descAr: "عملية التدوير والشحن المرتبطة." }
+                    ],
+                    relations: [
+                        { parent: "recycling_records", child: "", type: "N:1", desc: "Event logs state of one shipping record / الحدث يتبع لمسار شحنة واحدة" }
+                    ]
+                }
+            },
+            "Rewards & Redemptions (المكافآت والاسترداد)": {
+                rewards: {
+                    nameAr: "كتالوج الجوائز (rewards)",
+                    icon: "🎁",
+                    descEn: "Holds catalog reward vouchers, Jumia/Amazon Egypt discount codes, donations, and requirements.",
+                    descAr: "يخزن كتالوج الهدايا والجوائز المتاحة (قسائم جوميا وأمازون، تبرعات بيئية، متطلبات النقاط).",
+                    sql: `CREATE TABLE rewards (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    title VARCHAR(255) NOT NULL,\n    description TEXT,\n    points_cost INT NOT NULL,\n    cash_value DECIMAL(10,2),\n    category ENUM('voucher', 'cash', 'donation', 'discount', 'service') DEFAULT 'voucher',\n    partner_name VARCHAR(255),\n    partner_logo_url VARCHAR(255),\n    redemption_url VARCHAR(255),\n    terms TEXT,\n    is_active BOOLEAN DEFAULT TRUE,\n    stock_quantity INT DEFAULT -1,\n    expires_at TIMESTAMP NULL,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Reward unique key ID.", descAr: "المعرف الفريد للجائزة في الكتالوج." },
+                        { name: "title", type: "VARCHAR(255)", key: "", extra: "NOT NULL", descEn: "Commercial gift title.", descAr: "عنوان الجائزة أو اسم القسيمة." },
+                        { name: "points_cost", type: "INT", key: "", extra: "NOT NULL", descEn: "Points cost required to redeem.", descAr: "تكلفة النقاط المطلوبة لاسترداد هذه الجائزة." }
+                    ],
+                    relations: [
+                        { parent: "", child: "user_redemptions", type: "1:N", desc: "Reward redeemed multiple times by users / الجائزة يتم استردادها بواسطة مستخدمين متعددين" }
+                    ]
+                },
+                user_redemptions: {
+                    nameAr: "عمليات الاستبدال (user_redemptions)",
+                    icon: "🎟️",
+                    descEn: "Logs users' reward redemption codes, tracking generated coupons and verification history.",
+                    descAr: "يسجل عمليات استبدال النقاط بالجوائز، ويحفظ أكواد الكوبونات المنتجة وحالة تفعيلها.",
+                    sql: `CREATE TABLE user_redemptions (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    user_id INT FOREIGN KEY REFERENCES users(id),\n    reward_id INT FOREIGN KEY REFERENCES rewards(id),\n    points_used INT NOT NULL,\n    redemption_code VARCHAR(100) UNIQUE,\n    status ENUM('pending', 'completed', 'expired') DEFAULT 'pending',\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Redemption action identifier.", descAr: "معرف عملية استبدال النقاط الفعلي." },
+                        { name: "user_id", type: "INT", key: "FK", extra: "REFERENCES users", descEn: "Redeeming user.", descAr: "معرف المستخدم المستبدل لنقاطه." },
+                        { name: "reward_id", type: "INT", key: "FK", extra: "REFERENCES rewards", descEn: "Targeted catalog reward item.", descAr: "معرف الجائزة المستردة." },
+                        { name: "redemption_code", type: "VARCHAR(100)", key: "UK", extra: "UNIQUE", descEn: "Generated barcode or voucher coupon.", descAr: "كود الكوبون أو القسيمة المولدة للاستعمال." }
+                    ],
+                    relations: [
+                        { parent: "users", child: "", type: "N:1", desc: "Redemption made by user / الاسترداد مسجل لحساب مستخدم" },
+                        { parent: "rewards", child: "", type: "N:1", desc: "Redemption targets a catalog reward / الاسترداد يتبع لجائزة محددة من الكتالوج" }
+                    ]
+                }
+            },
+            "AI & System Logs (الذكاء الاصطناعي والنظام)": {
+                ai_training_data: {
+                    nameAr: "بيانات تدريب الذكاء (ai_training_data)",
+                    icon: "🧠",
+                    descEn: "Stores model-training media files, feature blobs, and labeled categories to upgrade E-loop scanners.",
+                    descAr: "يخزن ملفات صور التدريب لنموذج الرؤية الحاسوبية، والخصائص المستخلصة لتطوير الماسح الذكي.",
+                    sql: `CREATE TABLE ai_training_data (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    device_model_id INT FOREIGN KEY REFERENCES device_models(id),\n    image_url VARCHAR(255),\n    image_data LONGBLOB,\n    features JSON,\n    confidence_score DECIMAL(5,4),\n    is_verified BOOLEAN DEFAULT FALSE,\n    training_set ENUM('train', 'validation', 'test') DEFAULT 'train',\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Data instance unique identifier.", descAr: "معرف عينة بيانات التدريب الفريد." },
+                        { name: "device_model_id", type: "INT", key: "FK", extra: "REFERENCES models", descEn: "Target labeled device model.", descAr: "معرف موديل الجهاز المرتبط كعلامة تصنيف صحيحة." }
+                    ],
+                    relations: [
+                        { parent: "device_models", child: "", type: "N:1", desc: "Training data labeled to catalog model / بيانات التدريب تدعم موديل عتاد معين بالكتالوج" }
+                    ]
+                },
+                ai_predictions: {
+                    nameAr: "تنبؤات الماسح (ai_predictions)",
+                    icon: "📷",
+                    descEn: "Logs real-time AI scanning actions: camera images, classified probabilities, and confidence latency.",
+                    descAr: "سجل لعمليات المسح المباشرة بالذكاء الاصطناعي: الصور، قائمة الاحتمالات المستنتجة ونسب الثقة وسرعة المعالجة.",
+                    sql: `CREATE TABLE ai_predictions (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    user_id INT FOREIGN KEY REFERENCES users(id),\n    image_data LONGBLOB,\n    predictions JSON,\n    top_prediction VARCHAR(255),\n    confidence_score DECIMAL(5,4),\n    processing_time_ms INT,\n    model_version VARCHAR(50),\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Scan log unique identifier.", descAr: "معرف مسح الكاميرا الذكي الفريد." },
+                        { name: "user_id", type: "INT", key: "FK", extra: "REFERENCES users", descEn: "Recycler that triggered scanner.", descAr: "معرف المستخدم الذي أجرى عملية المسح." }
+                    ],
+                    relations: [
+                        { parent: "users", child: "", type: "N:1", desc: "Inference scan generated by user / عملية الفحص ومسح الكاميرا مسجلة للمستخدم" }
+                    ]
+                },
+                system_settings: {
+                    nameAr: "إعدادات النظام (system_settings)",
+                    icon: "⚙️",
+                    descEn: "Holds global key-value configuration values (e.g. conversion rates, API bounds, maintenance).",
+                    descAr: "يخزن متغيرات النظام الشاملة (مثل معدل تحويل النقاط، معايير الذكاء الاصطناعي وحالة الصيانة).",
+                    sql: `CREATE TABLE system_settings (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    setting_key VARCHAR(100) UNIQUE NOT NULL,\n    setting_value TEXT,\n    description TEXT,\n    data_type ENUM('string', 'number', 'boolean', 'json') DEFAULT 'string',\n    is_public BOOLEAN DEFAULT FALSE,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Record key.", descAr: "معرف المتغير الفريد." },
+                        { name: "setting_key", type: "VARCHAR(100)", key: "UK", extra: "NOT NULL", descEn: "Configuration unique key.", descAr: "اسم متغير الإعداد الفريد (مثل site_name)." }
+                    ],
+                    relations: []
+                },
+                audit_log: {
+                    nameAr: "سجل الرقابة والأمان (audit_log)",
+                    icon: "🛡️",
+                    descEn: "Ledger recording administrative mutations, tracking changes (old/new values) and origin IPs.",
+                    descAr: "سجل لمراقبة الحركات الإدارية والأمنية، يتتبع القيم القديمة والجديدة وعناوين الأجهزة المدخلة.",
+                    sql: `CREATE TABLE audit_log (\n    id INT PRIMARY KEY AUTO_INCREMENT,\n    user_id INT FOREIGN KEY REFERENCES users(id),\n    action VARCHAR(100) NOT NULL,\n    table_name VARCHAR(100),\n    record_id INT,\n    old_values JSON,\n    new_values JSON,\n    ip_address VARCHAR(45),\n    user_agent TEXT,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);`,
+                    columns: [
+                        { name: "id", type: "INT", key: "PK", extra: "AUTO_INCREMENT", descEn: "Audit record key.", descAr: "معرف سجل التدقيق الفريد." },
+                        { name: "user_id", type: "INT", key: "FK", extra: "REFERENCES users", descEn: "Operator administrator account.", descAr: "معرف المشرف المسؤول عن التعديل." }
+                    ],
+                    relations: [
+                        { parent: "users", child: "", type: "N:1", desc: "Audit entry maps to administrative user / السجل يرتبط بالمسؤول المنفذ للعملية" }
+                    ]
+                }
+            }
+        };
+
+        // Render Sidebar List
+        function renderSidebar() {
+            const container = document.getElementById("table-list-container");
+            container.innerHTML = "";
+
+            for (const [catName, tables] of Object.entries(databaseSchema)) {
+                // Split Arabic/English category names based on state
+                const currentCatName = isArabic ? catName.split(" (")[1].replace(")", "") : catName.split(" (")[0];
+                
+                const catHeader = document.createElement("div");
+                catHeader.className = "category-header";
+                catHeader.innerText = currentCatName;
+                container.appendChild(catHeader);
+
+                for (const [tblKey, data] of Object.entries(tables)) {
+                    const cleanTableName = isArabic ? data.nameAr.split(" (")[0] : tblKey;
+                    
+                    const item = document.createElement("div");
+                    item.className = "table-item";
+                    item.id = `sidebar-item-${tblKey}`;
+                    item.onclick = () => selectTable(tblKey);
+
+                    const info = document.createElement("div");
+                    info.className = "table-info";
+
+                    const badge = document.createElement("div");
+                    badge.className = "table-icon-badge";
+                    badge.innerText = data.icon;
+
+                    const nameWrap = document.createElement("div");
+                    nameWrap.className = "table-name-wrap";
+
+                    const name = document.createElement("span");
+                    name.className = "table-item-name";
+                    name.innerText = cleanTableName;
+
+                    const desc = document.createElement("span");
+                    desc.className = "table-item-desc";
+                    desc.innerText = isArabic ? data.descAr : data.descEn;
+
+                    nameWrap.appendChild(name);
+                    nameWrap.appendChild(desc);
+                    info.appendChild(badge);
+                    info.appendChild(nameWrap);
+
+                    const count = document.createElement("span");
+                    count.className = "table-fields-count";
+                    count.innerText = data.columns.length;
+
+                    item.appendChild(info);
+                    item.appendChild(count);
+                    container.appendChild(item);
+                }
+            }
+        }
+
+        // Search Filter
+        function filterTables() {
+            const query = document.getElementById("table-search").value.toLowerCase();
+            const items = document.getElementsByClassName("table-item");
+
+            for (const item of items) {
+                const name = item.querySelector(".table-item-name").innerText.toLowerCase();
+                const desc = item.querySelector(".table-item-desc").innerText.toLowerCase();
+                const key = item.id.replace("sidebar-item-", "").toLowerCase();
+
+                if (name.includes(query) || desc.includes(query) || key.includes(query)) {
+                    item.style.display = "flex";
+                } else {
+                    item.style.display = "none";
+                }
+            }
+        }
+
+        // Selection Management
+        function selectTable(tblKey) {
+            selectedTableName = tblKey;
+            
+            // Remove active classes
+            const items = document.getElementsByClassName("table-item");
+            for (const item of items) item.classList.remove("active");
+
+            // Add active to selected
+            const activeItem = document.getElementById(`sidebar-item-${tblKey}`);
+            if (activeItem) activeItem.classList.add("active");
+
+            // Find data
+            let selectedData = null;
+            let categoryName = "";
+            for (const [cat, tables] of Object.entries(databaseSchema)) {
+                if (tables[tblKey]) {
+                    selectedData = tables[tblKey];
+                    categoryName = isArabic ? cat.split(" (")[1].replace(")", "") : cat.split(" (")[0];
+                    break;
+                }
+            }
+
+            if (!selectedData) return;
+
+            // Show Panel
+            document.getElementById("placeholder-box").style.display = "none";
+            document.getElementById("table-details-box").style.display = "block";
+
+            // Fill Header details
+            document.getElementById("info-category").innerText = categoryName;
+            document.getElementById("info-keys").innerText = `${selectedData.columns.filter(c => c.key).length} Indexed Keys`;
+            document.getElementById("info-name-en").innerText = tblKey;
+            document.getElementById("info-name-ar").innerText = selectedData.nameAr;
+            document.getElementById("info-desc").innerText = isArabic ? selectedData.descAr : selectedData.descEn;
+
+            // Populate Dictionary Columns
+            const dictContainer = document.getElementById("dict-rows-container");
+            dictContainer.innerHTML = "";
+            
+            selectedData.columns.forEach(col => {
+                const row = document.createElement("div");
+                row.className = "dict-row";
+
+                const meta = document.createElement("div");
+                meta.className = "dict-meta";
+
+                const colName = document.createElement("div");
+                colName.className = "dict-col-name";
+                colName.innerText = col.name;
+
+                if (col.key) {
+                    const keyBadge = document.createElement("span");
+                    keyBadge.className = `key-badge ${col.key.toLowerCase()}`;
+                    keyBadge.innerText = col.key;
+                    colName.appendChild(keyBadge);
+                }
+
+                const colType = document.createElement("span");
+                colType.className = "dict-col-type";
+                colType.innerText = col.type;
+
+                meta.appendChild(colName);
+                meta.appendChild(colType);
+                row.appendChild(meta);
+
+                const descEn = document.createElement("div");
+                descEn.className = "dict-desc-en";
+                descEn.innerText = col.descEn;
+                row.appendChild(descEn);
+
+                const descAr = document.createElement("div");
+                descAr.className = "dict-desc-ar";
+                descAr.innerText = col.descAr;
+                row.appendChild(descAr);
+
+                if (col.extra) {
+                    const extra = document.createElement("div");
+                    extra.className = "dict-extra-constraint";
+                    extra.innerText = `Constraints: ${col.extra}`;
+                    row.appendChild(extra);
+                }
+
+                dictContainer.appendChild(row);
+            });
+
+            // Populate Relations
+            const relContainer = document.getElementById("relations-rows-container");
+            relContainer.innerHTML = "";
+
+            if (selectedData.relations.length === 0) {
+                relContainer.innerHTML = `<div style="color: var(--text-muted); text-align: center; padding: 20px; font-size: 0.85rem;"><i class="fa-solid fa-link-slash" style="font-size: 1.5rem; margin-bottom: 10px; display: block;"></i>No immediate relations defined.</div>`;
+            } else {
+                selectedData.relations.forEach(rel => {
+                    const card = document.createElement("div");
+                    card.className = "relation-card";
+
+                    const flow = document.createElement("div");
+                    flow.className = "relation-flow";
+
+                    const parent = document.createElement("span");
+                    parent.className = `relation-entity ${rel.parent === tblKey ? 'highlight' : ''}`;
+                    parent.innerText = rel.parent || tblKey;
+
+                    const arrow = document.createElement("i");
+                    arrow.className = "fa-solid fa-arrow-right relation-arrow";
+
+                    const child = document.createElement("span");
+                    child.className = `relation-entity ${rel.child === tblKey ? 'highlight' : ''}`;
+                    child.innerText = rel.child || tblKey;
+
+                    const type = document.createElement("span");
+                    type.className = "relation-type-badge";
+                    type.innerText = rel.type;
+
+                    flow.appendChild(parent);
+                    flow.appendChild(arrow);
+                    flow.appendChild(child);
+                    flow.appendChild(type);
+
+                    const desc = document.createElement("div");
+                    desc.className = "relation-desc";
+                    desc.innerText = rel.desc;
+
+                    card.appendChild(flow);
+                    card.appendChild(desc);
+                    relContainer.appendChild(card);
+                });
+            }
+
+            // Populate SQL Code Block
+            document.getElementById("sql-code-block").innerText = selectedData.sql;
+
+            // Highlight the selected node in the Mermaid Diagram SVG!
+            highlightMermaidNode(tblKey);
+        }
+
+        // Tab Switching
+        function switchTab(tabId) {
+            const tabs = document.querySelectorAll(".tab-btn");
+            const contents = document.querySelectorAll(".tab-content");
+
+            tabs.forEach(t => t.classList.remove("active"));
+            contents.forEach(c => c.classList.remove("active"));
+
+            // Get target buttons
+            const activeTab = Array.from(tabs).find(t => t.id.includes(tabId));
+            if (activeTab) activeTab.classList.add("active");
+
+            const activeContent = document.getElementById(`tab-content-${tabId}`);
+            if (activeContent) activeContent.classList.add("active");
+        }
+
+        // Language toggle
+        function toggleLanguage() {
+            isArabic = !isArabic;
+            const body = document.body;
+            
+            if (isArabic) {
+                body.classList.add("rtl-mode");
+                document.getElementById("lang-btn-text").innerText = "English";
+                document.getElementById("title-main").innerText = "مخطط قاعدة بيانات إي-لوب التفاعلي (ERD)";
+                document.getElementById("title-sub").innerText = "مشروع تخرج ٢٠٢٦ • معجم البيانات وشبكة العلاقات للأنظمة الفرعية";
+                document.getElementById("table-search").placeholder = "ابحث عن الجداول أو الحقول...";
+                
+                // Sidebar label details placeholder
+                document.getElementById("ph-title").innerText = "لم يتم اختيار أي جدول";
+                document.getElementById("ph-desc").innerText = "انقر على أي جدول من القائمة الجانبية أو من الرسم البياني لعرض معجم الأعمدة والقيود والعلاقات وكود الإنشاء SQL.";
+
+                // Tab buttons
+                document.getElementById("tab-dict-lbl").innerText = "المعجم";
+                document.getElementById("tab-relations-lbl").innerText = "العلاقات";
+                document.getElementById("tab-sql-lbl").innerText = "كود SQL";
+            } else {
+                body.classList.remove("rtl-mode");
+                document.getElementById("lang-btn-text").innerText = "العربية";
+                document.getElementById("title-main").innerText = "E-Loop Interactive Schema & ERD";
+                document.getElementById("title-sub").innerText = "Graduation Project 2026 • Database Dictionary & Relationship Matrix";
+                document.getElementById("table-search").placeholder = "Search tables or columns...";
+                
+                // Sidebar details placeholder
+                document.getElementById("ph-title").innerText = "No Table Selected";
+                document.getElementById("ph-desc").innerText = "Click on any table in the list or the diagram to inspect its schema columns, keys, indexes, relational logic, and production SQL setup.";
+
+                // Tab buttons
+                document.getElementById("tab-dict-lbl").innerText = "Dictionary";
+                document.getElementById("tab-relations-lbl").innerText = "Relations";
+                document.getElementById("tab-sql-lbl").innerText = "DDL SQL";
+            }
+
+            renderSidebar();
+            if (selectedTableName) {
+                selectTable(selectedTableName);
+            }
+        }
+
+        // Zoom / Pan Logic for Mermaid Viewport
+        const container = document.getElementById("diagram-container");
+        
+        function zoom(amount) {
+            zoomScale = Math.max(0.5, Math.min(2.0, zoomScale + amount));
+            const svg = container.querySelector("svg");
+            if (svg) {
+                svg.style.transform = `scale(${zoomScale})`;
+                svg.style.transformOrigin = "center center";
+                svg.style.transition = "transform 0.2s ease";
+            }
+        }
+
+        function resetZoom() {
+            zoomScale = 1.0;
+            const svg = container.querySelector("svg");
+            if (svg) {
+                svg.style.transform = `scale(1.0)`;
+                svg.style.transformOrigin = "center center";
+            }
+        }
+
+        // Highlight SVG node inside rendered Mermaid
+        function highlightMermaidNode(tblKey) {
+            const svg = container.querySelector("svg");
+            if (!svg) return;
+
+            // Clear old highlights
+            const rects = svg.querySelectorAll("g.node rect, rect.node");
+            rects.forEach(r => {
+                r.style.stroke = "#1e293b";
+                r.style.strokeWidth = "1.5px";
+                r.style.fill = "#0c0e18";
+            });
+
+            // Find target nodes matching text
+            const nodes = svg.querySelectorAll("g.node, .node");
+            nodes.forEach(node => {
+                const label = node.querySelector(".label, text");
+                if (label && label.textContent.toLowerCase().includes(tblKey.toLowerCase())) {
+                    const rect = node.querySelector("rect");
+                    if (rect) {
+                        rect.style.stroke = "#10b981";
+                        rect.style.strokeWidth = "3px";
+                        rect.style.fill = "rgba(16, 185, 129, 0.08)";
+                        // Scroll to this node in canvas
+                        node.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                    }
+                }
+            });
+        }
+
+        // Click detection on Mermaid SVG Nodes
+        setTimeout(() => {
+            const svg = container.querySelector("svg");
+            if (svg) {
+                const nodes = svg.querySelectorAll("g.node, .node");
+                nodes.forEach(node => {
+                    node.style.cursor = "pointer";
+                    node.addEventListener("click", () => {
+                        const label = node.querySelector(".label, text");
+                        if (label) {
+                            const text = label.textContent.trim().split(" ")[0].toLowerCase();
+                            // Check if table exists in keys
+                            let found = false;
+                            for (const category of Object.values(databaseSchema)) {
+                                if (category[text]) {
+                                    selectTable(text);
+                                    found = true;
+                                    break;
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+        }, 1500);
+
+        // Copy to clipboard functionalities
+        function showToast(message) {
+            const toast = document.getElementById("toast-alert");
+            const text = document.getElementById("toast-text");
+            text.innerText = message;
+            toast.classList.add("show");
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3000);
+        }
+
+        function copySQL() {
+            const code = document.getElementById("sql-code-block").innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(isArabic ? "تم نسخ كود إنشاء الجدول SQL بنجاح!" : "Table DDL SQL copied to clipboard!");
+            });
+        }
+
+        function copyMermaid() {
+            const code = `erDiagram
+    users ||--o{ user_devices : "owns"
+    users ||--|| user_wallet : "has"
+    users ||--o{ transactions : "performs"
+    users ||--o{ user_redemptions : "redeems"
+    users ||--o{ ai_predictions : "triggers"
+    users ||--o{ audit_log : "generates"
+    users ||--o{ recycling_events : "creates"
+    
+    device_categories ||--o{ device_models : "categorizes"
+    device_brands ||--o{ device_models : "manufactures"
+    
+    device_models ||--o{ user_devices : "instantiates"
+    device_models ||--o{ market_prices : "has prices"
+    device_models ||--o{ ai_training_data : "trains"
+    
+    user_devices ||--o{ recycling_records : "undergoes"
+    
+    recycling_records ||--o{ recycling_events : "logs timeline"
+    
+    rewards ||--o{ user_redemptions : "cataloged"
+
+    users {
+        int id PK
+        string name
+        string email UK
+        string phone
+        string password_hash
+        text address
+        string city
+        string country
+        enum user_type
+        timestamp created_at
+        timestamp updated_at
+    }
+    device_categories {
+        int id PK
+        string name
+        text description
+        string icon
+    }
+    device_brands {
+        int id PK
+        string name
+        string logo_url
+        string country
+        string website
+    }
+    device_models {
+        int id PK
+        int category_id FK
+        int brand_id FK
+        string model_name
+        int release_year
+        decimal screen_size
+        json storage_options
+        json color_options
+        decimal weight
+        decimal base_value
+        int eco_score
+        int recyclability_score
+    }
+    user_devices {
+        int id PK
+        int user_id FK
+        int device_model_id FK
+        string serial_number
+        int condition_rating
+        decimal estimated_value
+        enum status
+    }
+    recycling_records {
+        int id PK
+        int user_device_id FK
+        int recycling_center_id FK
+        string tracking_id UK
+        enum current_status
+        decimal final_value
+        decimal co2_saved
+    }
+    user_wallet {
+        int id PK
+        int user_id FK
+        int points_balance
+        decimal cash_balance
+        int level
+    }
+    transactions {
+        int id PK
+        int user_id FK
+        enum transaction_type
+        decimal amount
+        int points
+        enum status
+    }`;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(isArabic ? "تم نسخ كود المخطط Mermaid بنجاح!" : "Mermaid.js diagram syntax copied!");
+            });
+        }
+
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const element = document.querySelector("#diagram-container svg");
+            
+            if (!element) {
+                showToast(isArabic ? "خطأ: لم يتم تحميل المخطط بعد." : "Error: Diagram not loaded yet.");
+                return;
+            }
+            
+            showToast(isArabic ? "جاري توليد ملف PDF عالي الدقة... يرجى الانتظار." : "Generating high-resolution PDF... Please wait.");
+            
+            try {
+                // Get SVG Dimensions
+                const bbox = element.getBBox();
+                const padding = 60;
+                const width = bbox.width + padding * 2;
+                const height = bbox.height + padding * 2;
+                
+                // Serialize SVG to string
+                const svgString = new XMLSerializer().serializeToString(element);
+                const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+                const URL = window.URL || window.webkitURL || window;
+                const blobURL = URL.createObjectURL(svgBlob);
+                
+                const image = new Image();
+                image.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    // 2x scale for premium crisp printing resolution
+                    canvas.width = width * 2;
+                    canvas.height = height * 2;
+                    const context = canvas.getContext("2d");
+                    
+                    // Dark theme matching the UI background
+                    context.fillStyle = "#06070a";
+                    context.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    // Draw image
+                    context.drawImage(image, padding * 2, padding * 2, bbox.width * 2, bbox.height * 2);
+                    
+                    const imgData = canvas.toDataURL("image/png");
+                    
+                    // Convert px to mm (1 px = 0.264583 mm)
+                    const pdfWidth = width * 0.264583;
+                    const pdfHeight = height * 0.264583;
+                    
+                    const pdf = new jsPDF({
+                        orientation: pdfWidth > pdfHeight ? "landscape" : "portrait",
+                        unit: "mm",
+                        format: [pdfWidth, pdfHeight]
+                    });
+                    
+                    pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+                    pdf.save("E-Loop_Database_ERD.pdf");
+                    
+                    showToast(isArabic ? "تم تحميل ملف الـ PDF بنجاح!" : "PDF downloaded successfully!");
+                    URL.revokeObjectURL(blobURL);
+                };
+                
+                image.onerror = (err) => {
+                    console.error("SVG Image Render Error: ", err);
+                    showToast(isArabic ? "فشل توليد الصورة. يرجى تجربة خيار طباعة الصفحة." : "Failed to render image. Please try window printing.");
+                };
+                
+                image.src = blobURL;
+            } catch (err) {
+                console.error("PDF generation failure: ", err);
+                showToast(isArabic ? "حدث خطأ أثناء حفظ الملف." : "An error occurred during PDF generation.");
+            }
+        }
+
+        // Initialize App
+        renderSidebar();
+    </script>
+</body>
+</html>

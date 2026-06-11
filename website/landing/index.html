@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — Smart E-Waste Management</title>
+
+  <!-- SEO & Social Media -->
+  <meta name="description"
+    content="E-Loop: The most advanced electronic waste management platform. Recyle, Earn, and Save the Planet.">
+  <meta property="og:title" content="E-Loop — Smart E-Waste Management">
+  <meta property="og:description" content="Turn your old devices into rewards. Join the green revolution today.">
+  <meta property="og:image" content="../ai_phone_scanner.png">
+  <meta property="og:type" content="website">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Splash Screen styles specific to landing */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--g-dark) 0%, #2d4a2a 100%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .splash-content {
+      text-align: center;
+      animation: splashEntry 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .splash-logo {
+      width: 100px;
+      height: 100px;
+      background: #fff;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin-bottom: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .splash-logo::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 35px;
+      animation: rotate 10s linear infinite;
+    }
+
+    .splash-name {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -1px;
+      margin-top: 10px;
+    }
+
+    .splash-tagline {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 8px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    @keyframes splashEntry {
+      0% {
+        opacity: 0;
+        transform: scale(0.8) translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Cursor */
+    .cursor {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background: var(--g-mid);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: transform .1s, width .3s, height .3s, background .3s;
+    }
+
+    .cursor-follower {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--g-primary);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      transition: transform .18s ease, width .3s, height .3s, opacity .3s;
+      opacity: .6;
+    }
+
+    .cursor.hover {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+    }
+
+    .cursor-follower.hover {
+      width: 52px;
+      height: 52px;
+      opacity: .3;
+    }
+  </style>
+
+  <!-- Google Translate Widget -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,ar,fr,es,de,it,pt,ru,zh-CN,ja,ko',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo">
+        <span style="display: flex; align-items: center; justify-content: center; transform: rotate(-5deg);">♻️</span>
+      </div>
+      <h1 class="splash-name">e-loop</h1>
+      <p class="splash-tagline">Smart E-Waste Future</p>
+    </div>
+  </div>
+
+  <div id="landing" class="page active">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="nav-logo">
+        <div class="logo-icon">♻️</div>
+        e-loop
+      </div>
+      <div class="nav-links">
+        <a href="#" onclick="switchPage('landing')" data-t="home">Home</a>
+        <a href="#" onclick="switchPage('sell-device')" data-t="sell">Sell Device</a>
+        <a href="#" onclick="switchPage('user-profile')" data-t="profile">My Profile</a>
+        <a href="#" onclick="switchPage('recycling-center')" data-t="recycling">Recycling center</a>
+        <a href="#" onclick="switchPage('about-contact')" data-t="about">About & Contact</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-lang" onclick="toggleLanguage()"><i class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+        <button class="btn-ghost" onclick="switchPage('auth-page')" data-t="signin">Sign In</button>
+        <button class="btn-nav-cta" data-t="getStarted">Get Started Free →</button>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-orb orb1"></div>
+      <div class="hero-orb orb2"></div>
+      <div class="hero-orb orb3"></div>
+
+      <div class="hero-left">
+        <div class="hero-eyebrow" data-t="heroBadge">
+          <span></span> Egypt's #1 E-Waste Platform
+        </div>
+        <h1 data-t="heroTitle">Turn Your <em>E-Waste</em><br>Into Real Value</h1>
+        <p class="hero-sub" data-t="heroSubtitle">E-Loop connects you with certified recycling centers. Scan your device, get an instant
+          AI-powered price, earn eco-points, and track every step of the journey.</p>
+        <div class="hero-actions">
+          <button class="btn-hero-outline" onclick="window.location.href='../demo.html'" data-t="btnWatchDemo"></button>
+        </div>
+        <div class="hero-stats">
+          <div class="h-stat">
+            <div class="h-stat-num">12K+</div>
+            <div class="h-stat-label" data-t="statDevices">Devices Recycled</div>
+          </div>
+          <div class="h-stat">
+            <div class="h-stat-num">8.5T</div>
+            <div class="h-stat-label" data-t="statCO2">CO₂ Saved (kg)</div>
+          </div>
+          <div class="h-stat">
+            <div class="h-stat-num">3.2K</div>
+            <div class="h-stat-label" data-t="statUsers">Happy Users</div>
+          </div>
+          <div class="h-stat">
+            <div class="h-stat-num">42</div>
+            <div class="h-stat-label" data-t="statPoints">Drop-off Points</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div style="position:relative;">
+          <!-- Floating badges -->
+          <div class="float-badge fb1">
+            <div class="fb-icon">🏆</div>
+            <div class="fb-text"><strong>+50 Points!</strong><span>Device recycled</span></div>
+          </div>
+          <div class="float-badge fb2">
+            <div class="fb-icon">🤖</div>
+            <div class="fb-text"><strong>AI Estimated</strong><span>EGP 1,200</span></div>
+          </div>
+          <div class="float-badge fb3">
+            <div class="fb-icon">🌿</div>
+            <div class="fb-text"><strong>2.5 kg CO₂</strong><span>Saved today</span></div>
+          </div>
+
+          <!-- Phone -->
+          <div class="device-frame">
+            <div class="device-screen">
+              <div class="ds-header">
+                <div class="ds-header-top">
+                  <div>
+                    <div class="ds-greeting">Good morning,</div>
+                    <div class="ds-name">Adam Hassan 👋</div>
+                  </div>
+                  <div class="ds-avatar">AH</div>
+                </div>
+                <div class="ds-points-chip">⭐ 350 Eco-Points</div>
+              </div>
+              <div class="ds-body">
+                <div class="ds-section-label">Recent Estimates</div>
+                <div class="ds-card">
+                  <div class="ds-icon">📱</div>
+                  <div class="ds-card-info">
+                    <div class="ds-card-title">iPhone 14 Pro</div>
+                    <div class="ds-card-sub">Good condition</div>
+                  </div>
+                  <div class="ds-card-price">EGP 1,200</div>
+                </div>
+                <div class="ds-card">
+                  <div class="ds-icon">💻</div>
+                  <div class="ds-card-info">
+                    <div class="ds-card-title">MacBook Air M1</div>
+                    <div class="ds-card-sub">Excellent</div>
+                  </div>
+                  <div class="ds-card-price">EGP 3,500</div>
+                </div>
+                <div class="ds-card">
+                  <div class="ds-icon">🎮</div>
+                  <div class="ds-card-info">
+                    <div class="ds-card-title">PS4 Slim</div>
+                    <div class="ds-card-sub">Fair condition</div>
+                  </div>
+                  <div class="ds-card-price">EGP 850</div>
+                </div>
+                <div class="ds-scan-btn">📷 Scan New Device</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section features-section">
+      <div class="features-intro reveal">
+        <div class="sec-label" data-t="featuresLabel">Platform Features</div>
+        <h2 class="sec-title" data-t="featuresTitle">Everything You Need to<br><em>Recycle Smarter</em></h2>
+        <p class="sec-sub" data-t="featuresSub">A complete ecosystem for responsible e-waste management — from AI valuation to certified
+          recycling and eco-rewards.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feat-card reveal" style="--card-accent: #f1d875;">
+          <div class="feat-num">01</div>
+          <div class="feat-icon-wrap">🤖</div>
+          <h3 data-t="feat1Title">AI Price Estimation</h3>
+          <p data-t="feat1Desc">Our machine learning model analyzes brand, model, condition, and live market data to give you the most
+            accurate price in seconds.</p>
+        </div>
+        <div class="feat-card reveal" style="--card-accent: #f87171;">
+          <div class="feat-num">02</div>
+          <div class="feat-icon-wrap">📷</div>
+          <h3 data-t="feat2Title">Smart Device Scan</h3>
+          <p data-t="feat2Desc">Just point your camera at your device. Our computer vision identifies it instantly — no manual entry
+            needed.</p>
+        </div>
+        <div class="feat-card reveal" style="--card-accent: #60a5fa;">
+          <div class="feat-num">03</div>
+          <div class="feat-icon-wrap">📍</div>
+          <h3 data-t="feat3Title">Drop-off Map</h3>
+          <p data-t="feat3Desc">Find the nearest certified collection point or schedule a free home pickup with our network of 42+
+            recycling partners.</p>
+        </div>
+        <div class="feat-card reveal" style="--card-accent: #fb923c;">
+          <div class="feat-num">04</div>
+          <div class="feat-icon-wrap">📦</div>
+          <h3 data-t="feat4Title">Live Order Tracking</h3>
+          <p data-t="feat4Desc">Follow your device from pickup to final recycling. Real-time updates and a digital certificate when the
+            process completes.</p>
+        </div>
+        <div class="feat-card reveal" style="--card-accent: #4ade80;">
+          <div class="feat-num">05</div>
+          <div class="feat-icon-wrap">🏆</div>
+          <h3 data-t="feat5Title">Eco-Rewards System</h3>
+          <p data-t="feat5Desc">Earn eco-points for every responsible action. Redeem them for discounts, vouchers, and exclusive offers
+            from our partners.</p>
+        </div>
+        <div class="feat-card reveal" style="--card-accent: #818cf8;">
+          <div class="feat-num">06</div>
+          <div class="feat-icon-wrap">🌍</div>
+          <h3 data-t="feat6Title">Impact Dashboard</h3>
+          <p data-t="feat6Desc">See your personal environmental impact — CO₂ prevented, materials recovered, and your contribution to a
+            circular economy.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section how-section">
+      <div style="text-align:center; margin-bottom:0;" class="reveal">
+        <div class="sec-label" style="justify-content:center;">Simple Process</div>
+        <h2 class="sec-title" style="text-align:center;">Recycle in <em>4 Easy Steps</em></h2>
+        <p class="sec-sub" style="margin:0 auto; text-align:center;">From scanning your device to earning rewards — the
+          whole process takes less than 5 minutes.</p>
+      </div>
+      <div class="steps-row">
+        <div class="step-item reveal">
+          <div class="step-circle">1</div>
+          <div class="step-emoji">📷</div>
+          <h4>Scan or Search</h4>
+          <p>Use the app to scan your device or search by brand and model to get started</p>
+        </div>
+        <div class="step-item reveal">
+          <div class="step-circle">2</div>
+          <div class="step-emoji">🤖</div>
+          <h4>Get AI Price</h4>
+          <p>Our AI estimates fair market value based on condition, age, and live pricing data</p>
+        </div>
+        <div class="step-item reveal">
+          <div class="step-circle">3</div>
+          <div class="step-emoji">📍</div>
+          <h4>Drop Off or Pickup</h4>
+          <p>Choose the nearest collection point or schedule a free home pickup at your convenience</p>
+        </div>
+        <div class="step-item reveal">
+          <div class="step-circle">4</div>
+          <div class="step-emoji">💰</div>
+          <h4>Earn &amp; Track</h4>
+          <p>Receive payment or eco-points and track your device's recycling journey in real-time</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section class="section impact-section">
+      <div class="reveal">
+        <div class="sec-label" data-t="ourImpact">Our Impact</div>
+        <h2 class="sec-title" data-t="impactTitle">Making a <em>Real Difference</em></h2>
+        <p class="sec-sub" data-t="impactSub">Every device recycled through E-Loop contributes to a cleaner, greener Egypt and a more
+          sustainable planet.</p>
+      </div>
+      <div class="impact-grid">
+        <div class="imp-card reveal">
+          <div class="imp-card-icon">📱</div>
+          <div class="imp-card-num">12,400</div>
+          <div class="imp-card-label" data-t="wasteRecycled">Devices Recycled</div>
+        </div>
+        <div class="imp-card reveal">
+          <div class="imp-card-icon">🌿</div>
+          <div class="imp-card-num">8,520 kg</div>
+          <div class="imp-card-label" data-t="carbonReduction">CO₂ Prevented</div>
+        </div>
+        <div class="imp-card reveal">
+          <div class="imp-card-icon">👥</div>
+          <div class="imp-card-num">3,240</div>
+          <div class="imp-card-label" data-t="activeUsers">Active Users</div>
+        </div>
+        <div class="imp-card reveal">
+          <div class="imp-card-icon">🏭</div>
+          <div class="imp-card-num">42</div>
+          <div class="imp-card-label" data-t="certifiedPartners">Certified Partners</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section testimonials-section">
+      <div style="text-align:center;" class="reveal">
+        <div class="sec-label" style="justify-content:center;">Testimonials</div>
+        <h2 class="sec-title" style="text-align:center;">What Our <em>Users Say</em></h2>
+      </div>
+      <div class="testi-grid">
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"I had an old iPhone sitting in a drawer for 2 years. E-Loop gave me EGP 1,200 for it in
+            minutes. The whole process was incredibly smooth!"</p>
+          <div class="testi-author">
+            <div class="testi-avatar">SA</div>
+            <div>
+              <div class="testi-name">Sara Ahmed</div>
+              <div class="testi-role">Student, Cairo University</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"As a small business, we replace laptops every 2 years. E-Loop handles our old equipment
+            responsibly and the eco-reports help our sustainability goals."</p>
+          <div class="testi-author">
+            <div class="testi-avatar">KM</div>
+            <div>
+              <div class="testi-name">Kareem Mostafa</div>
+              <div class="testi-role">CEO, Tech Startup</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-text">"The AI pricing is surprisingly accurate. I compared it to 3 other services and E-Loop
+            offered 20% more. Plus the tracking feature gives real peace of mind."</p>
+          <div class="testi-author">
+            <div class="testi-avatar">NT</div>
+            <div>
+              <div class="testi-name">Nour Tarek</div>
+              <div class="testi-role">Environmental Engineer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section cta-section">
+      <div class="cta-card reveal">
+        <h2>Ready to Start Recycling?</h2>
+        <p>Join 3,240+ eco-conscious users making a real difference with E-Loop today.</p>
+        <div class="cta-actions">
+          <button class="btn-cta-ghost">🏢 Register Your Company</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-logo">
+            <div class="logo-icon" style="width:28px;height:28px;font-size:.9rem;">♻️</div> e-loop
+          </div>
+          <p class="footer-brand-desc">Egypt's first AI-powered e-waste management platform — connecting users with
+            certified recycling companies for a greener tomorrow.</p>
+          <div class="footer-social">
+            <div class="soc-btn">𝕏</div>
+            <div class="soc-btn">in</div>
+            <div class="soc-btn">f</div>
+            <div class="soc-btn">▶</div>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#">How It Works</a></li>
+            <li><a href="#">AI Pricing</a></li>
+            <li><a href="#">Drop-off Map</a></li>
+            <li><a href="#">Rewards</a></li>
+            <li><a href="#">Order Tracking</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About E-Loop</a></li>
+            <li><a href="#">Our Partners</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press & Media</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 E-Loop</p>
+        <div id="google_translate_element"></div>
+        <p>Made with 💚 for a greener Egypt</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="../shared/shared.js"></script>
+  <script>
+    // Splash screen logic
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if(splash) {
+          splash.style.opacity = '0';
+          splash.style.transform = 'scale(1.1)';
+          setTimeout(() => {
+            splash.style.display = 'none';
+          }, 800);
+        }
+      }, 2000);
+    });
+
+    // Custom Cursor
+    const cursor = document.getElementById('cursor');
+    const cursorFollower = document.getElementById('cursorFollower');
+
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+
+      setTimeout(() => {
+        cursorFollower.style.left = e.clientX + 'px';
+        cursorFollower.style.top = e.clientY + 'px';
+      }, 50);
+    });
+
+    document.querySelectorAll('a, button, input, select, .feat-card, .testi-card, .imp-card, .rc-search-pill, .nav-item, .stat-item').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.classList.add('hover');
+        cursorFollower.classList.add('hover');
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.classList.remove('hover');
+        cursorFollower.classList.remove('hover');
+      });
+    });
+
+    // Scroll reveal animation
+    function reveal() {
+      var reveals = document.querySelectorAll(".reveal");
+      for (var i = 0; i < reveals.length; i++) {
+        var windowHeight = window.innerHeight;
+        var elementTop = reveals[i].getBoundingClientRect().top;
+        var elementVisible = 100;
+        if (elementTop < windowHeight - elementVisible) {
+          reveals[i].classList.add("animate-up");
+        }
+      }
+    }
+    window.addEventListener("scroll", reveal);
+    reveal(); // Trigger on initial load
+  </script>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+
+</html>

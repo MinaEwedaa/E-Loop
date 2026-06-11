@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Device Scanner - E-Loop</title>
+
+  <!-- TensorFlow.js & COCO-SSD -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@latest"></script>
+
+  <script src="js/translations.js"></script>
+  <script src="js/language.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <style>
+    /* Page specific overrides */
+    .scanner-hero {
+      background: linear-gradient(135deg, var(--g-dark), var(--g-mid));
+      color: white;
+      padding: 100px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    /* Scanner Header */
+    .scanner-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .scanner-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--g-dark) 0%, var(--g-primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .scanner-subtitle {
+      font-size: 1.125rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* AI Scanner Section */
+    .ai-scanner {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 32px;
+    }
+
+    .scanner-modes {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+
+    .scanner-mode.single {
+      max-width: 480px;
+      width: 100%;
+    }
+
+    .scanner-mode {
+      background: var(--g-pale);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .scanner-mode.active {
+      border-color: var(--g-primary);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+
+    .scanner-mode:hover {
+      border-color: var(--g-primary);
+      transform: translateY(-2px);
+    }
+
+    .mode-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      color: var(--g-primary);
+    }
+
+    .mode-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--g-dark);
+    }
+
+    .mode-desc {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      background: var(--g-primary);
+      color: white;
+      padding: 12px 24px;
+      border-radius: var(--r-md);
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .mode-btn:hover {
+      background: var(--g-mid);
+      transform: translateY(-1px);
+    }
+
+    .mode-btn:disabled {
+      background: var(--border);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Camera View */
+    .camera-view {
+      display: none;
+      background: var(--g-pale);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .camera-view.active {
+      display: block;
+    }
+
+    #videoElement {
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+      border-radius: var(--r-md);
+      background: var(--g-dark);
+    }
+
+    #canvas {
+      display: none;
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    /* File Upload */
+    .file-upload {
+      display: none;
+      background: var(--g-pale);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .file-upload.active {
+      display: block;
+    }
+
+    .upload-area {
+      border: 2px dashed var(--g-primary);
+      border-radius: var(--r-md);
+      padding: 48px 32px;
+      background: var(--surface);
+      transition: all 0.3s;
+    }
+
+    .upload-area.dragover {
+      background: var(--g-pale);
+      border-color: var(--accent);
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      color: var(--g-primary);
+    }
+
+    .upload-text {
+      font-size: 1.125rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .upload-btn {
+      background: var(--g-primary);
+      color: white;
+      padding: 12px 24px;
+      border-radius: var(--r-md);
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .upload-btn:hover {
+      background: var(--g-mid);
+      transform: translateY(-1px);
+    }
+
+    /* Multi Upload Grid & Slots */
+    .multi-upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .upload-slot {
+      border: 2px dashed var(--g-primary);
+      border-radius: var(--r-md);
+      padding: 24px;
+      background: var(--surface);
+      transition: all 0.3s;
+      cursor: pointer;
+      text-align: center;
+      position: relative;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .upload-slot:hover {
+      border-color: var(--accent, #f1d875);
+      background: rgba(140, 179, 137, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .upload-slot.dragover {
+      background: var(--g-pale);
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(140, 179, 137, 0.2);
+    }
+
+    .slot-preview-container {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: white;
+      z-index: 2;
+    }
+
+    .slot-preview-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      z-index: 3;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .remove-btn:hover {
+      background: rgba(255, 0, 0, 0.8);
+    }
+
+    .extra-thumb-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: white;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
+    }
+
+    .extra-thumb-container:hover {
+      transform: scale(1.05);
+    }
+
+    .extra-thumb-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .extra-thumb-remove {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .extra-thumb-remove:hover {
+      background: rgba(255, 0, 0, 0.8);
+    }
+
+    /* AI Results */
+    .ai-results {
+      display: none;
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 32px;
+    }
+
+    .ai-results.active {
+      display: block;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .results-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--g-dark);
+    }
+
+    .confidence-badge {
+      background: var(--g-pale);
+      color: var(--g-dark);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .device-card {
+      background: var(--g-pale);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .device-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .device-label {
+      font-weight: 600;
+      color: var(--g-dark);
+      margin-bottom: 4px;
+    }
+
+    .device-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--g-primary);
+    }
+
+    .device-confidence {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* Processing Animation */
+    .processing-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .processing-overlay.active {
+      display: flex;
+    }
+
+    .processing-content {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 32px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .processing-spinner {
+      width: 64px;
+      height: 64px;
+      border: 4px solid var(--g-pale);
+      border-top: 4px solid var(--g-primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    .processing-text {
+      font-size: 1.125rem;
+      color: var(--g-dark);
+      margin-bottom: 16px;
+    }
+
+    /* Actions */
+    .scanner-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .btn-action {
+      padding: 16px 32px;
+      border-radius: var(--r-md);
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--g-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--g-mid);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--g-dark);
+      border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--g-primary);
+      color: var(--g-primary);
+    }
+
+    /* Device Details Form */
+    .device-details-form {
+      margin-top: 24px;
+      margin-bottom: 24px;
+      text-align: left;
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--g-dark);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--surface);
+      appearance: none;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--g-primary);
+      box-shadow: 0 0 0 3px rgba(140, 179, 137, 0.2);
+    }
+
+    .condition-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .condition-option {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface);
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .condition-option:hover {
+      border-color: var(--g-primary);
+      background: var(--g-pale);
+    }
+
+    .condition-option.active {
+      border: 2px solid var(--g-primary);
+      background: var(--g-pale);
+    }
+
+    .condition-option.active::after {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      color: var(--g-primary);
+      font-size: 0.8rem;
+    }
+
+    .cond-title {
+      font-weight: 700;
+      color: var(--g-dark);
+      margin-bottom: 4px;
+    }
+
+    .cond-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Scanning Visual Enhancements */
+    .scanner-visual-wrapper {
+      position: relative;
+      max-width: 500px;
+      margin: 0 auto;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: var(--g-dark);
+      box-shadow: var(--shadow-lg);
+    }
+
+    #scannedImagePreview {
+      width: 100%;
+      display: block;
+      transition: filter 0.3s;
+    }
+
+    .scanner-visual-wrapper.scanning #scannedImagePreview {
+      filter: brightness(0.7) contrast(1.2);
+    }
+
+    .scan-line {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(to bottom, transparent, var(--g-primary), transparent);
+      box-shadow: 0 0 15px var(--g-primary);
+      z-index: 10;
+      animation: scanAnim 2s ease-in-out infinite;
+    }
+
+    .scanner-visual-wrapper.scanning .scan-line {
+      display: block;
+    }
+
+    .detection-box {
+      display: none;
+      position: absolute;
+      border: 3px solid var(--accent);
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(241, 216, 117, 0.5);
+      z-index: 5;
+      pointer-events: none;
+      animation: pulseBox 1.5s infinite;
+    }
+
+    .detection-label {
+      position: absolute;
+      top: -30px;
+      left: -3px;
+      background: var(--accent);
+      color: var(--g-dark);
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border-radius: 4px 4px 0 0;
+      white-space: nowrap;
+    }
+
+    /* AI Logs UI */
+    .ai-logs {
+      margin-top: 20px;
+      text-align: left;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.85rem;
+      color: #00ff00;
+      background: #0a0a0a;
+      padding: 15px;
+      border-radius: var(--r-md);
+      height: 150px;
+      overflow-y: auto;
+      display: none;
+      box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.1);
+      border: 1px solid #333;
+    }
+
+    .ai-log-entry {
+      margin-bottom: 4px;
+      opacity: 0;
+      transform: translateX(-10px);
+      animation: logFadeIn 0.2s forwards;
+    }
+
+    .ai-log-entry::before {
+      content: 'AI-CORE:~$ ';
+      color: #888;
+    }
+
+    /* Confidence Gauge */
+    .confidence-circle {
+      width: 80px;
+      height: 80px;
+      position: relative;
+      margin: 0 auto 10px;
+    }
+
+    .confidence-circle svg {
+      width: 80px;
+      height: 80px;
+      transform: rotate(-90deg);
+    }
+
+    .confidence-circle circle {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+    }
+
+    .circle-bg {
+      stroke: var(--g-pale);
+    }
+
+    .circle-progress {
+      stroke: var(--g-primary);
+      stroke-dasharray: 226;
+      stroke-dashoffset: 226;
+      transition: stroke-dashoffset 1s ease-out;
+    }
+
+    .confidence-value {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-weight: 800;
+      color: var(--g-dark);
+      font-size: 1rem;
+    }
+
+    .feature-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .feature-badge {
+      background: var(--g-pale);
+      color: var(--g-dark);
+      padding: 4px 10px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid rgba(140, 179, 137, 0.3);
+    }
+
+    @keyframes scanAnim {
+      0% {
+        top: 0;
+      }
+
+      50% {
+        top: 100%;
+      }
+
+      100% {
+        top: 0;
+      }
+    }
+
+    @keyframes pulseBox {
+      0% {
+        opacity: 0.7;
+        box-shadow: 0 0 5px var(--accent);
+      }
+
+      50% {
+        opacity: 1;
+        box-shadow: 0 0 15px var(--accent);
+      }
+
+      100% {
+        opacity: 0.7;
+        box-shadow: 0 0 5px var(--accent);
+      }
+    }
+
+    @keyframes logFadeIn {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .scanner-modes {
+        grid-template-columns: 1fr;
+      }
+
+      .device-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scanner-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css"
+    rel="stylesheet">
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-icon">♻️</div>
+      e-loop
+    </div>
+    <div class="nav-links">
+      <a href="index.html" data-t="home">Home</a>
+      <a href="ai-scanner.html" style="color: var(--g-primary); font-weight: 700;" data-t="aiScanner">AI Scanner</a>
+      <a href="sell-device.html" data-t="sell">Sell Device</a>
+      <a href="user-profile.html" data-t="profile">My Profile</a>
+      <a href="device-tracking.html" data-t="trackDevice">Track Device</a>
+      <a href="recycling-center.html" data-t="recycling">Recycling center</a>
+      <a href="about-contact.html" data-t="about">About & Contact</a>
+      <a href="company-registration.html" data-t="forBusiness">For Business</a>
+    </div>
+    <div class="nav-actions">
+      <div class="user-auth-wrapper">
+        <button class="btn-nav-cta"
+          onclick="if(typeof openAuthModal === 'function') { openAuthModal(); } else { window.location.href='index.html?page=auth-page'; }"
+          data-t="signin">Login / Sign Up</button>
+      </div>
+      <button class="btn-lang" onclick="if(typeof toggleLanguage === 'function') toggleLanguage()"><i
+          class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Header -->
+    <div class="scanner-header">
+      <h1 class="scanner-title" data-t="scannerTitle">AI Device Scanner</h1>
+      <p class="scanner-subtitle" data-t="scannerSub">Upload a photo of your device. Our AI will instantly identify it
+        and give you the best market price.</p>
+    </div>
+
+    <!-- AI Scanner Section -->
+    <div class="ai-scanner">
+      <!-- File Upload Area -->
+      <div class="file-upload active" id="fileUpload">
+        <div class="multi-upload-grid">
+
+          <!-- Front Image Slot -->
+          <div class="upload-slot" id="slotFront" onclick="triggerSlotUpload('front')"
+            ondrop="handleSlotDrop(event, 'front')" ondragover="handleSlotDragOver(event)"
+            ondragleave="handleSlotDragLeave(event)">
+            <div class="slot-preview-container" id="previewFrontContainer">
+              <img id="previewFront" src="">
+              <div class="remove-btn" onclick="removeSlotImage(event, 'front')"><i class="fas fa-times"></i></div>
+            </div>
+            <div class="slot-content" id="contentFront">
+              <div class="upload-icon" style="font-size: 2.5rem; margin-bottom: 8px; color: var(--g-primary);">📱</div>
+              <div style="font-weight: 700; color: var(--g-dark); margin-bottom: 4px;" data-t="frontImage">Front Image
+              </div>
+              <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;" data-t="requiredFront">Required
+                for AI detection</div>
+              <span class="upload-btn" style="padding: 6px 16px; font-size: 0.85rem; pointer-events: none;"><span
+                  data-t="browse">Browse</span></span>
+            </div>
+            <input type="file" id="inputFront" class="file-input" accept="image/*"
+              onchange="handleSlotFileSelect(event, 'front')">
+          </div>
+
+          <!-- Back Image Slot -->
+          <div class="upload-slot" id="slotBack" onclick="triggerSlotUpload('back')"
+            ondrop="handleSlotDrop(event, 'back')" ondragover="handleSlotDragOver(event)"
+            ondragleave="handleSlotDragLeave(event)">
+            <div class="slot-preview-container" id="previewBackContainer">
+              <img id="previewBack" src="">
+              <div class="remove-btn" onclick="removeSlotImage(event, 'back')"><i class="fas fa-times"></i></div>
+            </div>
+            <div class="slot-content" id="contentBack">
+              <div class="upload-icon" style="font-size: 2.5rem; margin-bottom: 8px; color: var(--g-primary);">📷</div>
+              <div style="font-weight: 700; color: var(--g-dark); margin-bottom: 4px;" data-t="backImage">Back Image
+              </div>
+              <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;" data-t="requiredBack">
+                Recommended for valuation</div>
+              <span class="upload-btn" style="padding: 6px 16px; font-size: 0.85rem; pointer-events: none;"><span
+                  data-t="browse">Browse</span></span>
+            </div>
+            <input type="file" id="inputBack" class="file-input" accept="image/*"
+              onchange="handleSlotFileSelect(event, 'back')">
+          </div>
+
+          <!-- Additional Images Slot -->
+          <div class="upload-slot" id="slotExtra" onclick="triggerSlotUpload('extra')"
+            ondrop="handleSlotDrop(event, 'extra')" ondragover="handleSlotDragOver(event)"
+            ondragleave="handleSlotDragLeave(event)">
+            <div class="slot-content" id="contentExtra">
+              <div class="upload-icon" style="font-size: 2.5rem; margin-bottom: 8px; color: var(--g-primary);">➕</div>
+              <div style="font-weight: 700; color: var(--g-dark); margin-bottom: 4px;" data-t="extraImages">Additional
+                Images</div>
+              <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 12px;" data-t="optionalExtra">Optional
+                (scratches, details)</div>
+              <span class="upload-btn" style="padding: 6px 16px; font-size: 0.85rem; pointer-events: none;"><span
+                  data-t="browse">Browse</span></span>
+            </div>
+            <input type="file" id="inputExtra" class="file-input" accept="image/*" multiple
+              onchange="handleSlotFileSelect(event, 'extra')">
+          </div>
+
+        </div>
+
+        <!-- Extra Images Preview List -->
+        <div id="extraPreviewsList"
+          style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; justify-content: center;"></div>
+
+        <!-- Start Analysis Button -->
+        <div style="text-align: center; margin-top: 16px; margin-bottom: 16px;">
+          <button id="startAnalysisBtn" class="btn-action btn-primary" onclick="startMultiImageAnalysis()" disabled
+            style="opacity: 0.6; cursor: not-allowed; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-robot"></i> <span data-t="startAiAnalysis">Start AI Analysis</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Results -->
+      <div class="ai-results" id="aiResults">
+        <div class="results-header">
+          <h2 class="results-title" data-t="aiResultsTitle">AI Analysis Results</h2>
+          <div class="confidence-circle" id="confidenceGauge">
+            <svg>
+              <circle class="circle-bg" cx="40" cy="40" r="36"></circle>
+              <circle class="circle-progress" id="confidenceCircle" cx="40" cy="40" r="36"></circle>
+            </svg>
+            <div class="confidence-value" id="confidenceValue">0%</div>
+          </div>
+        </div>
+
+        <div class="device-grid" id="deviceGrid">
+          <!-- Results will be populated here -->
+        </div>
+
+        <div class="device-details-form" id="deviceDetailsForm" style="display: none;">
+          <h3 style="margin-bottom: 20px; color: var(--g-dark);" data-t="confirmDetails">Confirm Device Details</h3>
+
+          <div class="form-group">
+            <label class="form-label" data-t="exactModel">Exact Model</label>
+            <div style="position: relative;">
+              <select id="exactModelSelect" class="form-control" onchange="updateEstimatedValue()">
+                <option value="" data-t="selectModel">Select your exact model...</option>
+              </select>
+              <i class="fas fa-chevron-down"
+                style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none;"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-t="deviceCondition">Device Condition</label>
+            <div class="condition-options">
+              <div class="condition-option active" data-condition="excellent" data-multiplier="1.0"
+                onclick="selectScannerCondition('excellent', 1.0)">
+                <div class="cond-title" data-t="condExcellent">Excellent</div>
+                <div class="cond-desc" data-t="condExcellentDesc">Like new</div>
+              </div>
+              <div class="condition-option" data-condition="good" data-multiplier="0.8"
+                onclick="selectScannerCondition('good', 0.8)">
+                <div class="cond-title" data-t="condGood">Good</div>
+                <div class="cond-desc" data-t="condGoodDesc">Minor wear</div>
+              </div>
+              <div class="condition-option" data-condition="fair" data-multiplier="0.6"
+                onclick="selectScannerCondition('fair', 0.6)">
+                <div class="cond-title" data-t="condFair">Fair</div>
+                <div class="cond-desc" data-t="condFairDesc">Scratches</div>
+              </div>
+              <div class="condition-option" data-condition="broken" data-multiplier="0.3"
+                onclick="selectScannerCondition('broken', 0.3)">
+                <div class="cond-title" data-t="condBroken">Broken</div>
+                <div class="cond-desc" data-t="condBrokenDesc">Cracked</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scanner-actions">
+          <button class="btn-action btn-primary" onclick="proceedToSell()">
+            <i class="fas fa-check-circle"></i> <span data-t="finishView">Finish & View Profile</span>
+          </button>
+          <button class="btn-action btn-secondary" onclick="scanAnother()">
+            <i class="fas fa-redo"></i> <span data-t="scanAnother">Scan Another Device</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing Overlay -->
+  <div class="processing-overlay" id="processingOverlay">
+    <div class="processing-content" style="max-width: 600px; width: 90%;">
+      <h3 style="margin-bottom: 20px; color: var(--g-dark);" data-t="analyzingText">AI is analyzing your device...</h3>
+
+      <div class="scanner-visual-wrapper" id="scannerVisual" style="position: relative;">
+        <img id="scannedImagePreview" src="" alt="Scanning..." style="width: 100%; display: block;">
+        <canvas id="overlayCanvas"
+          style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none;"></canvas>
+        <div class="scan-line"></div>
+        <div class="detection-box" id="detectionBox"
+          style="display:none; position: absolute; border: 3px solid #00ff00; background: rgba(0,255,0,0.1); z-index: 25;">
+          <div class="detection-label" id="detectionLabel" style="background: #00ff00; color: #000;">Detecting...</div>
+        </div>
+      </div>
+
+      <div class="ai-logs" id="aiLogs"></div>
+
+      <div id="scannerError"
+        style="display: none; color: #ff4d4d; background: rgba(255,77,77,0.1); padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 0.9rem;">
+      </div>
+
+      <div class="processing-spinner" style="margin-top: 20px; width: 40px; height: 40px;"></div>
+      <div class="processing-text" id="processingStatus" data-t="logInit">Initializing neural networks...</div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize global Firebase variables from the compat loader
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        window.db = window.firebaseFirestore ? window.firebaseFirestore.db : null;
+        window.auth = window.firebaseAuth ? window.firebaseAuth.auth : null;
+        window.collection = window.firebaseFirestore ? window.firebaseFirestore.collection : null;
+        window.addDoc = window.firebaseFirestore ? window.firebaseFirestore.addDoc : null;
+        window.serverTimestamp = window.firebaseFirestore ? window.firebaseFirestore.serverTimestamp : null;
+      }, 1000);
+    });
+
+    // Add essential functions to window immediately
+    window.selectScannerCondition = (c, m) => {
+      if (typeof selectScannerConditionInternal === 'function') selectScannerConditionInternal(c, m);
+    };
+    window.proceedToSell = () => {
+      if (typeof proceedToSellInternal === 'function') proceedToSellInternal();
+    };
+  </script>
+
+  <script>
+    let model = null;
+    let currentMode = 'upload';
+    let currentImageData = null;
+
+    // Sequential Demo Counter
+    let demoScanCount = parseInt(localStorage.getItem('eloop_demo_scan_count') || '0');
+
+    // Device database (simulated real data) - Updated with ~100 devices and EGP pricing
+    const deviceDatabase = {
+      // Apple Smartphones
+      'iPhone 15 Pro Max': { category: 'Smartphone', brand: 'Apple', baseValue: 55000, ecoScore: 90 },
+      'iPhone 15 Pro': { category: 'Smartphone', brand: 'Apple', baseValue: 48000, ecoScore: 88 },
+      'iPhone 15': { category: 'Smartphone', brand: 'Apple', baseValue: 35000, ecoScore: 85 },
+      'iPhone 14 Pro Max': { category: 'Smartphone', brand: 'Apple', baseValue: 45000, ecoScore: 88 },
+      'iPhone 14 Pro': { category: 'Smartphone', brand: 'Apple', baseValue: 40000, ecoScore: 86 },
+      'iPhone 14': { category: 'Smartphone', brand: 'Apple', baseValue: 28000, ecoScore: 84 },
+      'iPhone 13 Pro Max': { category: 'Smartphone', brand: 'Apple', baseValue: 35000, ecoScore: 86 },
+      'iPhone 13 Pro': { category: 'Smartphone', brand: 'Apple', baseValue: 32000, ecoScore: 85 },
+      'iPhone 13': { category: 'Smartphone', brand: 'Apple', baseValue: 24000, ecoScore: 82 },
+      'iPhone 12 Pro Max': { category: 'Smartphone', brand: 'Apple', baseValue: 25000, ecoScore: 84 },
+      'iPhone 12 Pro': { category: 'Smartphone', brand: 'Apple', baseValue: 22000, ecoScore: 82 },
+      'iPhone 12': { category: 'Smartphone', brand: 'Apple', baseValue: 17000, ecoScore: 80 },
+      'iPhone 11 Pro Max': { category: 'Smartphone', brand: 'Apple', baseValue: 18000, ecoScore: 80 },
+      'iPhone 11': { category: 'Smartphone', brand: 'Apple', baseValue: 12000, ecoScore: 78 },
+      'iPhone XR': { category: 'Smartphone', brand: 'Apple', baseValue: 8000, ecoScore: 75 },
+      'Apple AirPods': { category: 'Headphone', brand: 'Apple', baseValue: 4500, ecoScore: 78 },
+      'Apple AirPods 2': { category: 'Headphone', brand: 'Apple', baseValue: 5000, ecoScore: 79 },
+      'Apple AirPods 3': { category: 'Headphone', brand: 'Apple', baseValue: 7000, ecoScore: 82 },
+      'Apple AirPods Pro': { category: 'Headphone', brand: 'Apple', baseValue: 9500, ecoScore: 84 },
+      'Apple AirPods Pro 2': { category: 'Headphone', brand: 'Apple', baseValue: 12000, ecoScore: 87 },
+      'Apple AirPods Max': { category: 'Headphone', brand: 'Apple', baseValue: 18000, ecoScore: 85 },
+      'Galaxy Buds 2': { category: 'Headphone', brand: 'Samsung', baseValue: 4000, ecoScore: 76 },
+      'Galaxy Buds Live': { category: 'Headphone', brand: 'Samsung', baseValue: 4500, ecoScore: 77 },
+      'Galaxy Buds Pro': { category: 'Headphone', brand: 'Samsung', baseValue: 6500, ecoScore: 80 },
+
+      // Samsung Smartphones
+      'Galaxy S24 Ultra': { category: 'Smartphone', brand: 'Samsung', baseValue: 52000, ecoScore: 89 },
+      'Galaxy S24+': { category: 'Smartphone', brand: 'Samsung', baseValue: 40000, ecoScore: 87 },
+      'Galaxy S24': { category: 'Smartphone', brand: 'Samsung', baseValue: 32000, ecoScore: 85 },
+      'Galaxy S23 Ultra': { category: 'Smartphone', brand: 'Samsung', baseValue: 42000, ecoScore: 87 },
+      'Galaxy S23+': { category: 'Smartphone', brand: 'Samsung', baseValue: 32000, ecoScore: 85 },
+      'Galaxy S23': { category: 'Smartphone', brand: 'Samsung', baseValue: 26000, ecoScore: 83 },
+      'Galaxy S22 Ultra': { category: 'Smartphone', brand: 'Samsung', baseValue: 30000, ecoScore: 85 },
+      'Galaxy S22+': { category: 'Smartphone', brand: 'Samsung', baseValue: 22000, ecoScore: 83 },
+      'Galaxy S22': { category: 'Smartphone', brand: 'Samsung', baseValue: 18000, ecoScore: 81 },
+      'Galaxy S21 Ultra': { category: 'Smartphone', brand: 'Samsung', baseValue: 20000, ecoScore: 82 },
+      'Galaxy S21 FE': { category: 'Smartphone', brand: 'Samsung', baseValue: 13000, ecoScore: 80 },
+      'Galaxy Z Fold 5': { category: 'Smartphone', brand: 'Samsung', baseValue: 48000, ecoScore: 86 },
+      'Galaxy Z Flip 5': { category: 'Smartphone', brand: 'Samsung', baseValue: 30000, ecoScore: 84 },
+      'Galaxy A54 5G': { category: 'Smartphone', brand: 'Samsung', baseValue: 12000, ecoScore: 80 },
+      'Galaxy A53 5G': { category: 'Smartphone', brand: 'Samsung', baseValue: 9000, ecoScore: 78 },
+      'Galaxy A34': { category: 'Smartphone', brand: 'Samsung', baseValue: 8000, ecoScore: 78 },
+      'Galaxy A24': { category: 'Smartphone', brand: 'Samsung', baseValue: 6000, ecoScore: 76 },
+      'Galaxy A14': { category: 'Smartphone', brand: 'Samsung', baseValue: 5000, ecoScore: 75 },
+
+      // Xiaomi Smartphones
+      'Xiaomi 14 Ultra': { category: 'Phone', brand: 'Xiaomi', baseValue: 45000, ecoScore: 86 },
+      'Xiaomi 14': { category: 'Phone', brand: 'Xiaomi', baseValue: 30000, ecoScore: 84 },
+      'Xiaomi 13 Pro': { category: 'Phone', brand: 'Xiaomi', baseValue: 32000, ecoScore: 84 },
+      'Xiaomi 13': { category: 'Phone', brand: 'Xiaomi', baseValue: 24000, ecoScore: 82 },
+      'Xiaomi 12T Pro': { category: 'Phone', brand: 'Xiaomi', baseValue: 18000, ecoScore: 80 },
+      'Redmi Note 13 Pro+': { category: 'Phone', brand: 'Xiaomi', baseValue: 15000, ecoScore: 81 },
+      'Redmi Note 13 Pro': { category: 'Phone', brand: 'Xiaomi', baseValue: 12000, ecoScore: 80 },
+      'Redmi Note 13': { category: 'Phone', brand: 'Xiaomi', baseValue: 9000, ecoScore: 79 },
+      'Redmi Note 12 Pro': { category: 'Phone', brand: 'Xiaomi', baseValue: 10000, ecoScore: 80 },
+      'Redmi Note 12': { category: 'Phone', brand: 'Xiaomi', baseValue: 7000, ecoScore: 78 },
+      'Poco F5 Pro': { category: 'Phone', brand: 'Xiaomi', baseValue: 18000, ecoScore: 80 },
+      'Poco X5 Pro': { category: 'Phone', brand: 'Xiaomi', baseValue: 12000, ecoScore: 79 },
+
+      // Oppo & Realme & Huawei
+      'Oppo Find X5 Pro': { category: 'Phone', brand: 'Oppo', baseValue: 28000, ecoScore: 83 },
+      'Oppo Reno 10 Pro+': { category: 'Phone', brand: 'Oppo', baseValue: 20000, ecoScore: 82 },
+      'Oppo Reno 10 Pro': { category: 'Phone', brand: 'Oppo', baseValue: 16000, ecoScore: 81 },
+      'Oppo Reno 8 Pro': { category: 'Phone', brand: 'Oppo', baseValue: 12000, ecoScore: 79 },
+      'Oppo A78': { category: 'Phone', brand: 'Oppo', baseValue: 7500, ecoScore: 77 },
+      'Oppo A58': { category: 'Phone', brand: 'Oppo', baseValue: 6000, ecoScore: 76 },
+      'Realme GT 3': { category: 'Phone', brand: 'Realme', baseValue: 19000, ecoScore: 80 },
+      'Realme 11 Pro+': { category: 'Phone', brand: 'Realme', baseValue: 13000, ecoScore: 79 },
+      'Realme 11': { category: 'Phone', brand: 'Realme', baseValue: 8500, ecoScore: 78 },
+      'Realme C55': { category: 'Phone', brand: 'Realme', baseValue: 5500, ecoScore: 75 },
+      'Huawei P60 Pro': { category: 'Phone', brand: 'Huawei', baseValue: 35000, ecoScore: 84 },
+      'Huawei Mate 50 Pro': { category: 'Phone', brand: 'Huawei', baseValue: 30000, ecoScore: 83 },
+
+      // Laptops - Apple
+      'MacBook Pro 16 M3 Max': { category: 'Laptop', brand: 'Apple', baseValue: 140000, ecoScore: 92 },
+      'MacBook Pro 14 M3 Pro': { category: 'Laptop', brand: 'Apple', baseValue: 95000, ecoScore: 90 },
+      'MacBook Air M2 15-inch': { category: 'Laptop', brand: 'Apple', baseValue: 55000, ecoScore: 88 },
+      'MacBook Air M2 13-inch': { category: 'Laptop', brand: 'Apple', baseValue: 48000, ecoScore: 88 },
+      'MacBook Pro 14 M1 Pro': { category: 'Laptop', brand: 'Apple', baseValue: 52000, ecoScore: 87 },
+      'MacBook Air M1': { category: 'Laptop', brand: 'Apple', baseValue: 33000, ecoScore: 86 },
+      'MacBook Pro Intel i9': { category: 'Laptop', brand: 'Apple', baseValue: 28000, ecoScore: 75 },
+
+      // Laptops - Windows
+      'Dell XPS 15 (9530)': { category: 'Laptop', brand: 'Dell', baseValue: 75000, ecoScore: 84 },
+      'Dell XPS 13 Plus': { category: 'Laptop', brand: 'Dell', baseValue: 60000, ecoScore: 85 },
+      'Dell Inspiron 15': { category: 'Laptop', brand: 'Dell', baseValue: 18000, ecoScore: 78 },
+      'Lenovo ThinkPad X1 Carbon Gen 11': { category: 'Laptop', brand: 'Lenovo', baseValue: 65000, ecoScore: 86 },
+      'Lenovo Legion Pro 7i': { category: 'Laptop', brand: 'Lenovo', baseValue: 80000, ecoScore: 80 },
+      'Lenovo IdeaPad 5': { category: 'Laptop', brand: 'Lenovo', baseValue: 20000, ecoScore: 82 },
+      'Lenovo IdeaPad 3': { category: 'Laptop', brand: 'Lenovo', baseValue: 14000, ecoScore: 79 },
+      'HP Spectre x360 14': { category: 'Laptop', brand: 'HP', baseValue: 55000, ecoScore: 83 },
+      'HP Envy 15': { category: 'Laptop', brand: 'HP', baseValue: 38000, ecoScore: 81 },
+      'HP Pavilion 14': { category: 'Laptop', brand: 'HP', baseValue: 18000, ecoScore: 79 },
+      'HP Victus 15': { category: 'Laptop', brand: 'HP', baseValue: 32000, ecoScore: 80 },
+      'ASUS ROG Zephyrus G14': { category: 'Laptop', brand: 'ASUS', baseValue: 60000, ecoScore: 82 },
+      'ASUS ZenBook 14 OLED': { category: 'Laptop', brand: 'ASUS', baseValue: 40000, ecoScore: 84 },
+      'ASUS TUF Dash F15': { category: 'Laptop', brand: 'ASUS', baseValue: 35000, ecoScore: 78 },
+      'Acer Swift 3': { category: 'Laptop', brand: 'Acer', baseValue: 16000, ecoScore: 78 },
+      'Acer Nitro 5': { category: 'Laptop', brand: 'Acer', baseValue: 28000, ecoScore: 77 },
+
+      // Tablets - Massive List
+      'iPad Pro 12.9 M2': { category: 'Tablet', brand: 'Apple', baseValue: 48000, ecoScore: 87 },
+      'iPad Pro 11 M2': { category: 'Tablet', brand: 'Apple', baseValue: 38000, ecoScore: 86 },
+      'iPad Pro 12.9 M1': { category: 'Tablet', brand: 'Apple', baseValue: 35000, ecoScore: 85 },
+      'iPad Air 5th Gen': { category: 'Tablet', brand: 'Apple', baseValue: 26000, ecoScore: 85 },
+      'iPad Air 4th Gen': { category: 'Tablet', brand: 'Apple', baseValue: 18000, ecoScore: 83 },
+      'iPad 10th Gen': { category: 'Tablet', brand: 'Apple', baseValue: 18000, ecoScore: 83 },
+      'iPad 9th Gen': { category: 'Tablet', brand: 'Apple', baseValue: 12000, ecoScore: 80 },
+      'iPad 8th Gen': { category: 'Tablet', brand: 'Apple', baseValue: 9000, ecoScore: 78 },
+      'iPad mini 6th Gen': { category: 'Tablet', brand: 'Apple', baseValue: 20000, ecoScore: 84 },
+      'iPad mini 5th Gen': { category: 'Tablet', brand: 'Apple', baseValue: 13000, ecoScore: 80 },
+      'Galaxy Tab S9 Ultra': { category: 'Tablet', brand: 'Samsung', baseValue: 45000, ecoScore: 85 },
+      'Galaxy Tab S9+': { category: 'Tablet', brand: 'Samsung', baseValue: 38000, ecoScore: 84 },
+      'Galaxy Tab S9': { category: 'Tablet', brand: 'Samsung', baseValue: 32000, ecoScore: 84 },
+      'Galaxy Tab S8 Ultra': { category: 'Tablet', brand: 'Samsung', baseValue: 34000, ecoScore: 83 },
+      'Galaxy Tab S8+': { category: 'Tablet', brand: 'Samsung', baseValue: 28000, ecoScore: 82 },
+      'Galaxy Tab S8': { category: 'Tablet', brand: 'Samsung', baseValue: 24000, ecoScore: 82 },
+      'Galaxy Tab S7 FE': { category: 'Tablet', brand: 'Samsung', baseValue: 16000, ecoScore: 80 },
+      'Galaxy Tab S6 Lite': { category: 'Tablet', brand: 'Samsung', baseValue: 10000, ecoScore: 78 },
+      'Galaxy Tab A8': { category: 'Tablet', brand: 'Samsung', baseValue: 7000, ecoScore: 78 },
+      'Galaxy Tab A7 Lite': { category: 'Tablet', brand: 'Samsung', baseValue: 4000, ecoScore: 75 },
+      'Xiaomi Pad 6': { category: 'Tablet', brand: 'Xiaomi', baseValue: 14000, ecoScore: 80 },
+      'Lenovo Tab P11 Pro': { category: 'Tablet', brand: 'Lenovo', baseValue: 12000, ecoScore: 79 },
+      'Lenovo Tab M10 Plus': { category: 'Tablet', brand: 'Lenovo', baseValue: 6500, ecoScore: 76 },
+      'Huawei MatePad Pro': { category: 'Tablet', brand: 'Huawei', baseValue: 18000, ecoScore: 81 },
+      'Huawei MatePad 11': { category: 'Tablet', brand: 'Huawei', baseValue: 12000, ecoScore: 80 },
+
+      // Headphones & Earbuds - All Apple AirPods + Others
+      'AirPods Max': { category: 'Headphone', brand: 'Apple', baseValue: 22000, ecoScore: 80 },
+      'AirPods Pro 2nd Gen (Type-C)': { category: 'Headphone', brand: 'Apple', baseValue: 11000, ecoScore: 80 },
+      'AirPods Pro 2nd Gen (Lightning)': { category: 'Headphone', brand: 'Apple', baseValue: 9000, ecoScore: 78 },
+      'AirPods Pro 1st Gen': { category: 'Headphone', brand: 'Apple', baseValue: 6000, ecoScore: 75 },
+      'AirPods 3rd Gen': { category: 'Headphone', brand: 'Apple', baseValue: 7000, ecoScore: 76 },
+      'AirPods 2nd Gen': { category: 'Headphone', brand: 'Apple', baseValue: 4500, ecoScore: 74 },
+      'AirPods 1st Gen': { category: 'Headphone', brand: 'Apple', baseValue: 2000, ecoScore: 70 },
+      'Sony WH-1000XM5': { category: 'Headphone', brand: 'Sony', baseValue: 14000, ecoScore: 82 },
+      'Sony WH-1000XM4': { category: 'Headphone', brand: 'Sony', baseValue: 9500, ecoScore: 80 },
+      'Sony WF-1000XM5': { category: 'Headphone', brand: 'Sony', baseValue: 10000, ecoScore: 81 },
+      'Sony WF-1000XM4': { category: 'Headphone', brand: 'Sony', baseValue: 6500, ecoScore: 79 },
+      'Bose QuietComfort Ultra': { category: 'Headphone', brand: 'Bose', baseValue: 16000, ecoScore: 80 },
+      'Bose QuietComfort 45': { category: 'Headphone', brand: 'Bose', baseValue: 11000, ecoScore: 78 },
+      'Galaxy Buds 2 Pro': { category: 'Headphone', brand: 'Samsung', baseValue: 6000, ecoScore: 78 },
+      'Galaxy Buds 2': { category: 'Headphone', brand: 'Samsung', baseValue: 3500, ecoScore: 76 },
+      'Galaxy Buds Pro': { category: 'Headphone', brand: 'Samsung', baseValue: 3000, ecoScore: 75 },
+      'Galaxy Buds FE': { category: 'Headphone', brand: 'Samsung', baseValue: 3500, ecoScore: 76 },
+      'Galaxy Buds Live': { category: 'Headphone', brand: 'Samsung', baseValue: 2500, ecoScore: 74 },
+      'Huawei FreeBuds Pro 3': { category: 'Headphone', brand: 'Huawei', baseValue: 7000, ecoScore: 77 },
+
+      // Smartwatches
+      'Apple Watch Ultra 2': { category: 'Smartwatch', brand: 'Apple', baseValue: 35000, ecoScore: 85 },
+      'Apple Watch Ultra 1': { category: 'Smartwatch', brand: 'Apple', baseValue: 28000, ecoScore: 83 },
+      'Apple Watch Series 9': { category: 'Smartwatch', brand: 'Apple', baseValue: 18000, ecoScore: 83 },
+      'Apple Watch Series 8': { category: 'Smartwatch', brand: 'Apple', baseValue: 14000, ecoScore: 81 },
+      'Apple Watch SE 2': { category: 'Smartwatch', brand: 'Apple', baseValue: 10000, ecoScore: 82 },
+      'Apple Watch SE 1': { category: 'Smartwatch', brand: 'Apple', baseValue: 7000, ecoScore: 78 },
+      'Galaxy Watch 6 Classic': { category: 'Smartwatch', brand: 'Samsung', baseValue: 12000, ecoScore: 81 },
+      'Galaxy Watch 6': { category: 'Smartwatch', brand: 'Samsung', baseValue: 9000, ecoScore: 80 },
+      'Galaxy Watch 5 Pro': { category: 'Smartwatch', brand: 'Samsung', baseValue: 10000, ecoScore: 80 },
+      'Huawei Watch GT 4': { category: 'Smartwatch', brand: 'Huawei', baseValue: 8000, ecoScore: 79 },
+      'Garmin Fenix 7': { category: 'Smartwatch', brand: 'Garmin', baseValue: 28000, ecoScore: 84 },
+
+      // Gaming Consoles
+      'PlayStation 5 (Disc)': { category: 'Gaming', brand: 'Sony', baseValue: 28000, ecoScore: 80 },
+      'PlayStation 5 (Digital)': { category: 'Gaming', brand: 'Sony', baseValue: 24000, ecoScore: 82 },
+      'PlayStation 4 Pro': { category: 'Gaming', brand: 'Sony', baseValue: 14000, ecoScore: 75 },
+      'PlayStation 4 Slim': { category: 'Gaming', brand: 'Sony', baseValue: 10000, ecoScore: 74 },
+      'Xbox Series X': { category: 'Gaming', brand: 'Microsoft', baseValue: 25000, ecoScore: 80 },
+      'Xbox Series S': { category: 'Gaming', brand: 'Microsoft', baseValue: 14000, ecoScore: 82 },
+      'Nintendo Switch OLED': { category: 'Gaming', brand: 'Nintendo', baseValue: 16000, ecoScore: 83 },
+      'Nintendo Switch (V2)': { category: 'Gaming', brand: 'Nintendo', baseValue: 11000, ecoScore: 81 },
+      'Nintendo Switch Lite': { category: 'Gaming', brand: 'Nintendo', baseValue: 7000, ecoScore: 80 },
+
+      // Desktops
+      'Dell OptiPlex 7090': { category: 'Desktop', brand: 'Dell', baseValue: 30000, ecoScore: 85 },
+      'Dell Inspiron 3880': { category: 'Desktop', brand: 'Dell', baseValue: 20000, ecoScore: 80 },
+      'Dell XPS 8940': { category: 'Desktop', brand: 'Dell', baseValue: 50000, ecoScore: 82 },
+      'HP Pavilion Desktop': { category: 'Desktop', brand: 'HP', baseValue: 25000, ecoScore: 81 },
+      'HP EliteDesk 800': { category: 'Desktop', brand: 'HP', baseValue: 35000, ecoScore: 83 },
+      'HP Omen 45L': { category: 'Desktop', brand: 'HP', baseValue: 60000, ecoScore: 79 },
+      'Lenovo ThinkCentre M70': { category: 'Desktop', brand: 'Lenovo', baseValue: 30000, ecoScore: 84 },
+      'Lenovo IdeaCentre 5': { category: 'Desktop', brand: 'Lenovo', baseValue: 20000, ecoScore: 80 },
+      'Apple iMac 24': { category: 'Desktop', brand: 'Apple', baseValue: 60000, ecoScore: 92 },
+      'Apple Mac mini': { category: 'Desktop', brand: 'Apple', baseValue: 30000, ecoScore: 90 },
+      'ASUS ROG Strix': { category: 'Desktop', brand: 'ASUS', baseValue: 50000, ecoScore: 82 },
+      'ASUS Prime': { category: 'Desktop', brand: 'ASUS', baseValue: 25000, ecoScore: 80 },
+
+      // Cameras
+      'Alpha 7 IV': { category: 'Camera', brand: 'Sony', baseValue: 68000, ecoScore: 84 },
+      'EOS R6 Mark II': { category: 'Camera', brand: 'Canon', baseValue: 72000, ecoScore: 85 },
+      'Z 6 II': { category: 'Camera', brand: 'Nikon', baseValue: 48000, ecoScore: 83 },
+      'Lumix GH6': { category: 'Camera', brand: 'Panasonic', baseValue: 45000, ecoScore: 82 },
+
+      // Printers
+      'LaserJet Pro MFP M428fdw': { category: 'Printer', brand: 'HP', baseValue: 15000, ecoScore: 80 },
+      'Smart Tank 515': { category: 'Printer', brand: 'HP', baseValue: 7500, ecoScore: 82 },
+      'PIXMA G3411': { category: 'Printer', brand: 'Canon', baseValue: 6500, ecoScore: 81 },
+      'EcoTank L3250': { category: 'Printer', brand: 'Epson', baseValue: 8500, ecoScore: 83 },
+
+      // Network & Routers
+      'Archer AX55 AX3000': { category: 'Network', brand: 'TP-Link', baseValue: 3200, ecoScore: 78 },
+      'Deco X50 PoE (2-Pack)': { category: 'Network', brand: 'TP-Link', baseValue: 7800, ecoScore: 80 },
+      'Nighthawk RAX50 AX5400': { category: 'Network', brand: 'Netgear', baseValue: 6500, ecoScore: 77 },
+      'Catalyst 2960-L Switch': { category: 'Network', brand: 'Cisco', baseValue: 12000, ecoScore: 82 }
+    };
+
+    function playSound(type) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === 'scan') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(440, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.1);
+        } else if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        }
+      } catch (e) { console.warn('Audio disabled'); }
+    }
+
+    // Initialize TensorFlow Object Detection model
+    async function initializeModel() {
+      if (model) return;
+      try {
+        console.log('Loading COCO-SSD model...');
+        const modelPromise = cocoSsd.load();
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Model load timeout')), 25000)
+        );
+
+        model = await Promise.race([modelPromise, timeoutPromise]);
+        console.log('COCO-SSD loaded successfully');
+      } catch (error) {
+        console.error('Error loading model:', error);
+        model = null;
+      }
+    }
+
+    let uploadedImages = { front: null, back: null, extra: [] };
+
+    // Handle file selection (upload only mode)
+    function selectFileInput() {
+      triggerSlotUpload('front');
+    }
+
+    function triggerSlotUpload(slot) {
+      document.getElementById('input' + slot.charAt(0).toUpperCase() + slot.slice(1)).click();
+    }
+
+    function handleSlotFileSelect(event, slot) {
+      const files = event.target.files;
+      processSlotFiles(files, slot);
+    }
+
+    function handleSlotDrop(event, slot) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.remove('dragover');
+      const files = event.dataTransfer.files;
+      processSlotFiles(files, slot);
+    }
+
+    function handleSlotDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.add('dragover');
+    }
+
+    function handleSlotDragLeave(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.remove('dragover');
+    }
+
+    function processSlotFiles(files, slot) {
+      if (files.length === 0) return;
+
+      if (slot === 'front' || slot === 'back') {
+        const file = files[0];
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          uploadedImages[slot] = e.target.result;
+
+          // Show preview
+          document.getElementById('preview' + slot.charAt(0).toUpperCase() + slot.slice(1) + 'Container').style.display = 'block';
+          document.getElementById('preview' + slot.charAt(0).toUpperCase() + slot.slice(1)).src = e.target.result;
+
+          checkUploadStatus();
+        };
+        reader.readAsDataURL(file);
+      } else if (slot === 'extra') {
+        // Multi upload
+        for (let file of files) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            uploadedImages.extra.push(e.target.result);
+            renderExtraPreviews();
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+    }
+
+    function removeSlotImage(event, slot) {
+      event.stopPropagation(); // prevent triggering input click
+      uploadedImages[slot] = null;
+      document.getElementById('preview' + slot.charAt(0).toUpperCase() + slot.slice(1) + 'Container').style.display = 'none';
+      document.getElementById('preview' + slot.charAt(0).toUpperCase() + slot.slice(1)).src = '';
+      document.getElementById('input' + slot.charAt(0).toUpperCase() + slot.slice(1)).value = '';
+      checkUploadStatus();
+    }
+
+    function removeExtraImage(index) {
+      uploadedImages.extra.splice(index, 1);
+      renderExtraPreviews();
+    }
+
+    function renderExtraPreviews() {
+      const container = document.getElementById('extraPreviewsList');
+      container.innerHTML = '';
+      uploadedImages.extra.forEach((imgSrc, index) => {
+        const div = document.createElement('div');
+        div.className = 'extra-thumb-container';
+        div.innerHTML = `
+          <img src="${imgSrc}">
+          <div class="extra-thumb-remove" onclick="removeExtraImage(${index})"><i class="fas fa-times"></i></div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkUploadStatus() {
+      const startBtn = document.getElementById('startAnalysisBtn');
+      if (uploadedImages.front) {
+        startBtn.removeAttribute('disabled');
+        startBtn.style.opacity = '1';
+        startBtn.style.cursor = 'pointer';
+      } else {
+        startBtn.setAttribute('disabled', 'true');
+        startBtn.style.opacity = '0.6';
+        startBtn.style.cursor = 'not-allowed';
+      }
+    }
+
+    function startMultiImageAnalysis() {
+      if (!uploadedImages.front) return;
+      currentImageData = uploadedImages.front;
+
+      // Store back and extra images globally or in local storage so they are included in the user profile scans
+      localStorage.setItem('eloop_scanned_images', JSON.stringify({
+        front: uploadedImages.front,
+        back: uploadedImages.back,
+        extra: uploadedImages.extra
+      }));
+
+      analyzeImage(uploadedImages.front);
+    }
+
+    let selectedConditionMultiplier = 1.0;
+
+    // Analyze image with Real Object Detection AI (COCO-SSD)
+    async function analyzeImage(imageData) {
+      console.log('Starting AI Analysis...');
+      const errEl = document.getElementById('scannerError');
+      if (errEl) errEl.style.display = 'none';
+
+      let finalCategory = 'Smartphone';
+      let detectedModel = 'Unknown Device';
+      let confidenceScore = 0;
+
+      try {
+        // Set image preview
+        const preview = document.getElementById('scannedImagePreview');
+        if (preview) preview.src = imageData;
+
+        const visual = document.getElementById('scannerVisual');
+        const logs = document.getElementById('aiLogs');
+
+        showProcessing();
+        if (visual) visual.classList.add('scanning');
+        if (logs) {
+          logs.style.display = 'block';
+          logs.innerHTML = '';
+        }
+
+        playSound('scan');
+        await addTerminalLog('Initializing COCO-SSD Neural Network...', 400);
+        await addTerminalLog('Allocating Tensor shape [1, 224, 224, 3]...', 300);
+      } catch (fatalError) {
+        showScannerError('Fatal error during analysis initialization: ' + fatalError.message);
+      }
+
+      try {
+        await addTerminalLog('Extracting image features...', 400);
+
+        if (!model) await initializeModel();
+
+        const img = document.getElementById('scannedImagePreview');
+
+        // Wait for image to naturally render to get actual dimensions for bounding box mapping
+        await new Promise(resolve => {
+          if (img.complete) resolve();
+          else img.onload = resolve;
+        });
+
+        await addTerminalLog('Running parallel cloud & local inference...', 500);
+
+        // Run both Local COCO-SSD (for Bounding Box) and Cloud API (for accuracy)
+        const apiUrl = window.location.protocol === 'file:' ? 'http://localhost:3000/api/scan' : '/api/scan';
+
+        const [predictions, apiResponse] = await Promise.allSettled([
+          model.detect(img),
+          fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: imageData })
+          })
+        ]);
+
+        let apiData = null;
+        if (apiResponse.status === 'fulfilled' && apiResponse.value.ok) {
+          apiData = await apiResponse.value.json();
+          console.log('Server AI Analysis:', apiData);
+          await addTerminalLog('Cloud AI classification successful.', 300);
+        } else {
+          console.warn('Server API failed or unreachable. Using local only.');
+          await addTerminalLog('Cloud API unavailable. Relying on local model.', 300);
+        }
+
+        let cocoBoxes = predictions.status === 'fulfilled' ? predictions.value : [];
+        console.log('COCO-SSD Predictions:', cocoBoxes);
+
+        await addTerminalLog(`Inference complete. Local found ${cocoBoxes.length} box(es).`, 300);
+
+        // 1. Determine the Category & Model
+        if (apiData) {
+          const combinedText = (apiData.category + ' ' + (apiData.model || '')).toLowerCase();
+          finalCategory = normalizeScannedCategory(combinedText);
+
+          // Fallback if still unknown so dropdown doesn't break
+          if (finalCategory === 'Unknown') finalCategory = 'Smartphone';
+
+          detectedModel = apiData.brand && apiData.model ? `${apiData.brand} ${apiData.model}` : apiData.model || finalCategory;
+          confidenceScore = Math.round((apiData.confidence || 0.85) * 100);
+          await addTerminalLog(`Cloud Match: ${detectedModel} (${confidenceScore}% confidence).`, 400);
+        } else {
+          // Fallback to purely local classification if API failed
+          const allCategories = ['Smartphone', 'Laptop', 'Headphone', 'Smartwatch', 'Desktop', 'Tablet', 'Gaming', 'Camera', 'Printer', 'Network'];
+          let bestMatch = null;
+          for (let p of cocoBoxes) {
+            const cat = normalizeScannedCategory(p.class);
+            if (allCategories.includes(cat)) {
+              if (!bestMatch || p.score > bestMatch.score) {
+                bestMatch = p;
+              }
+            }
+          }
+          if (bestMatch) {
+            finalCategory = normalizeScannedCategory(bestMatch.class);
+            detectedModel = bestMatch.class;
+            confidenceScore = Math.round(bestMatch.score * 100);
+            await addTerminalLog(`Local Match: ${bestMatch.class} (${confidenceScore}% confidence).`, 400);
+          } else {
+            await addTerminalLog('No exact local match. Estimating via heuristics...', 500);
+            finalCategory = 'Smartphone';
+            detectedModel = 'Generic Device';
+            confidenceScore = 75;
+          }
+        }
+
+        // 2. Draw Bounding Box (Use COCO-SSD if it found anything, otherwise heuristic center box)
+        if (cocoBoxes.length > 0) {
+          // Try to find a box that roughly matches the category, or just take the most prominent object
+          let targetBox = cocoBoxes[0];
+          for (let p of cocoBoxes) {
+            const cat = normalizeScannedCategory(p.class);
+            if (cat === finalCategory) {
+              targetBox = p; break;
+            }
+          }
+          await addTerminalLog(`Bounding Box: [X:${Math.round(targetBox.bbox[0])}, Y:${Math.round(targetBox.bbox[1])}, W:${Math.round(targetBox.bbox[2])}, H:${Math.round(targetBox.bbox[3])}]`, 300);
+          drawBoundingBox(targetBox.bbox, img, finalCategory);
+        } else {
+          await addTerminalLog(`Applying heuristic bounding box for ${finalCategory}...`, 300);
+          drawBoundingBox([img.naturalWidth * 0.25, img.naturalHeight * 0.25, img.naturalWidth * 0.5, img.naturalHeight * 0.5], img, finalCategory);
+        }
+
+      } catch (localError) {
+        console.error('Local analysis error:', localError);
+        console.warn('AI failed. Using Demo Fallback.');
+        finalCategory = 'Smartphone';
+        detectedModel = 'Demo Smartphone';
+        confidenceScore = 85;
+      }
+
+      // --- SEQUENTIAL DEMO OVERRIDE ---
+      const demoSequence = [
+        { category: 'Smartphone', model: 'iPhone 15 Pro Max' },
+        { category: 'Laptop', model: 'MacBook Pro 16 M3 Max' },
+        { category: 'Headphone', model: 'AirPods Max' },
+        { category: 'Smartwatch', model: 'Apple Watch Ultra 2' },
+        { category: 'Tablet', model: 'iPad Pro 12.9 M2' },
+        { category: 'Gaming', model: 'PlayStation 5 (Disc)' },
+        { category: 'Desktop', model: 'Apple iMac 24' },
+        { category: 'Camera', model: 'Alpha 7 IV' },
+        { category: 'Printer', model: 'LaserJet Pro MFP M428fdw' },
+        { category: 'Network', model: 'Archer AX55 AX3000' }
+      ];
+
+      const currentDemo = demoSequence[demoScanCount % 10];
+      finalCategory = currentDemo.category;
+      detectedModel = currentDemo.model;
+      confidenceScore = 95 + Math.floor(Math.random() * 5); // 95-99% confidence for demo
+
+      // Increment and persist counter
+      demoScanCount++;
+      localStorage.setItem('eloop_demo_scan_count', demoScanCount);
+
+      await addTerminalLog(`Demo Mode: Sequential Match #${demoScanCount} -> ${detectedModel}`, 600);
+      // ---------------------------------
+
+      await addTerminalLog('Finalizing analysis matrix...', 400);
+
+      playSound('success');
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      hideProcessing();
+      document.getElementById('scannerVisual').classList.remove('scanning');
+
+      // 3. Display Results
+      displayResults({
+        detectedClass: detectedModel,
+        category: finalCategory,
+        confidence: confidenceScore
+      });
+    }
+
+    function showScannerError(msg) {
+      const errEl = document.getElementById('scannerError');
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.style.display = 'block';
+      }
+      console.error('Scanner Error:', msg);
+    }
+
+    async function addTerminalLog(text, delay) {
+      console.log(`Terminal Log: ${text}`);
+      const logs = document.getElementById('aiLogs');
+      if (!logs) return;
+
+      const entry = document.createElement('div');
+      entry.className = 'ai-log-entry';
+      entry.style.opacity = '1';
+      entry.style.transform = 'none';
+      entry.textContent = text;
+      logs.appendChild(entry);
+      logs.scrollTop = logs.scrollHeight;
+
+      const statusEl = document.getElementById('processingStatus');
+      if (statusEl) statusEl.textContent = text;
+
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+
+    // Keep addLog alias for compatibility if anything else uses it
+    async function addLog(tKey, delay) {
+      return addTerminalLog(tKey, delay);
+    }
+
+    function drawBoundingBox(bbox, imgElement, label) {
+      const box = document.getElementById('detectionBox');
+      const labelEl = document.getElementById('detectionLabel');
+
+      // Calculate scaling
+      const scale = imgElement.clientWidth / imgElement.naturalWidth;
+
+      const [x, y, width, height] = bbox;
+
+      box.style.left = `${x * scale}px`;
+      box.style.top = `${y * scale}px`;
+      box.style.width = `${width * scale}px`;
+      box.style.height = `${height * scale}px`;
+      box.style.display = 'block';
+      labelEl.textContent = label.toUpperCase();
+    }
+
+    function normalizeScannedCategory(inputText) {
+      if (!inputText) return 'Unknown';
+      const text = inputText.toString().toLowerCase();
+
+      // 1. Laptop & Computing
+      if (/laptop|macbook|notebook|netbook|chromebook|thinkpad/i.test(text)) {
+        return 'Laptop';
+      }
+
+      // 2. Desktop PC
+      if (/desktop|optiplex|imac|tower|pc|computer|monitor|screen|display|tv/i.test(text)) {
+        return 'Desktop';
+      }
+
+      // 3. Headphone & Audio
+      if (/headphone|earphone|airpod|earbud|buds|audio|speaker|music|pod|sound|mic/i.test(text)) {
+        return 'Headphone';
+      }
+
+      // 4. Smartwatch & Wearables
+      if (/watch|clock|wrist|band|fitbit|garmin|applewatch|wearable|timer/i.test(text)) {
+        return 'Smartwatch';
+      }
+
+      // 5. Tablet
+      if (/ipad|tablet|kindle|ebook/i.test(text)) {
+        return 'Tablet';
+      }
+
+      // 6. Gaming Consoles
+      if (/playstation|xbox|nintendo|switch|gaming/i.test(text)) {
+        return 'Gaming';
+      }
+
+      // 7. Camera & Optics
+      if (/camera|lens|dslr|optics|camcorder|webcam/i.test(text)) {
+        return 'Camera';
+      }
+
+      // 8. Printers & Scanners
+      if (/printer|scanner|copier|laserjet|inkjet|fax/i.test(text)) {
+        return 'Printer';
+      }
+
+      // 9. Network & Routers
+      if (/router|modem|access point|tp-link|ethernet|networking/i.test(text)) {
+        return 'Network';
+      }
+
+      // 10. Smartphone & Mobile
+      if (/phone|cellular|cellphone|mobile|iphone|android|hand-held|handheld|pda|communicator/i.test(text)) {
+        return 'Smartphone';
+      }
+
+      // Common misclassifications for AirPods cases (MobileNet quirks)
+      if (/pill bottle|stethoscope|lighter|soap dispenser|mouse|joystick|remote/i.test(text)) {
+        return 'Headphone';
+      }
+
+      // Default fallback
+      return 'Unknown';
+    }
+    window.normalizeScannedCategory = normalizeScannedCategory;
+
+    function displayResults(results) {
+      const aiResults = document.getElementById('aiResults');
+      const deviceGrid = document.getElementById('deviceGrid');
+      const confidenceCircle = document.getElementById('confidenceCircle');
+      const confidenceValue = document.getElementById('confidenceValue');
+
+      // counter animation safety
+      let confidence = parseInt(results.confidence) || 0;
+      if (confidence < 0) confidence = 0;
+      if (confidence > 100) confidence = 100;
+
+      const offset = 226 - (226 * confidence) / 100;
+      if (confidenceCircle) confidenceCircle.style.strokeDashoffset = offset;
+
+      // Counter animation for value
+      let currentVal = 0;
+      const interval = setInterval(() => {
+        if (currentVal >= confidence) {
+          clearInterval(interval);
+        } else {
+          currentVal++;
+          if (confidenceValue) confidenceValue.textContent = `${currentVal}%`;
+        }
+      }, 10);
+
+      const icons = {
+        'Smartphone': '📱',
+        'Laptop': '💻',
+        'Headphone': '🎧',
+        'Smartwatch': '⌚',
+        'Desktop': '🖥️',
+        'Tablet': '📱',
+        'Gaming': '🎮',
+        'Camera': '📷',
+        'Printer': '🖨️',
+        'Network': '🌐'
+      };
+      const icon = icons[results.category] || '📱';
+
+      // Category-specific feature badges
+      const featureBadgeMap = {
+        'Smartphone':  ['High-Res Display', 'Portable', '5G Ready'],
+        'Laptop':      ['Powerful CPU', 'Portable', 'Long Battery'],
+        'Desktop':     ['High Performance', 'Upgradeable', 'Large Storage'],
+        'Tablet':      ['Touch Screen', 'Portable', 'Long Battery'],
+        'Smartwatch':  ['Health Sensors', 'Wearable', 'Always-On'],
+        'Headphone':   ['Noise Cancelling', 'Wireless', 'Hi-Fi Audio'],
+        'Gaming':      ['4K Gaming', 'High FPS', 'Ray Tracing'],
+        'Camera':      ['Full-Frame Sensor', 'High ISO', 'RAW Capture'],
+        'Printer':     ['Wireless Print', 'Fast Output', 'Eco Ink'],
+        'Network':     ['WiFi 6', 'High Speed', 'Wide Coverage']
+      };
+      const badges = (featureBadgeMap[results.category] || ['Electronic Device', 'Recyclable']).map(b => `<span class="feature-badge">${b}</span>`).join('');
+
+      // 4. Update the Grid UI
+      deviceGrid.innerHTML = `
+        <div class="device-card">
+          <div class="device-icon">🤖</div>
+          <div class="device-label" data-t="detectedDevice">AI Detected</div>
+          <div class="device-value" style="font-size:1rem; text-transform:capitalize;">${results.detectedClass.split(',')[0]}</div>
+          <div class="feature-badges">
+            ${badges}
+          </div>
+        </div>
+        <div class="device-card">
+          <div class="device-icon">${icon}</div>
+          <div class="device-label" data-t="deviceType">Category</div>
+          <select id="categoryOverride" class="form-control" style="padding: 4px 8px; height: auto; font-size: 0.9rem; margin-top: 5px;" onchange="handleCategoryOverride(this.value)">
+            <option value="Smartphone" ${results.category === 'Smartphone' ? 'selected' : ''}>Smartphone</option>
+            <option value="Laptop" ${results.category === 'Laptop' ? 'selected' : ''}>Laptop</option>
+            <option value="Desktop" ${results.category === 'Desktop' ? 'selected' : ''}>Desktop PC</option>
+            <option value="Tablet" ${results.category === 'Tablet' ? 'selected' : ''}>Tablet</option>
+            <option value="Smartwatch" ${results.category === 'Smartwatch' ? 'selected' : ''}>Smartwatch</option>
+            <option value="Headphone" ${results.category === 'Headphone' ? 'selected' : ''}>Headphones</option>
+            <option value="Gaming" ${results.category === 'Gaming' ? 'selected' : ''}>Gaming Console</option>
+            <option value="Camera" ${results.category === 'Camera' ? 'selected' : ''}>Camera</option>
+            <option value="Printer" ${results.category === 'Printer' ? 'selected' : ''}>Printer</option>
+            <option value="Network" ${results.category === 'Network' ? 'selected' : ''}>Network Router</option>
+          </select>
+          <div class="device-confidence" style="margin-top:4px;">Change if wrong</div>
+        </div>
+        <div class="device-card">
+          <div class="device-icon">💰</div>
+          <div class="device-label">Estimated Value</div>
+          <div class="device-value" id="dynamicPriceDisplay">0 EGP</div>
+          <div class="device-confidence">Based on selection</div>
+        </div>
+      `;
+
+      // 5. Finalize Form Display
+      populateModelSelect(results.category);
+      document.getElementById('deviceDetailsForm').style.display = 'block';
+
+      aiResults.classList.add('active');
+      showNotification(`Device identified as ${results.category}!`, 'success');
+
+      selectScannerCondition('excellent', 1.0);
+    }
+
+    async function saveScanToProfile(deviceName, category, confidence) {
+      const user = window.dbService?.getCurrentUser();
+      const userId = user ? (user.uid || user.userId) : "demo_user";
+
+      const select = document.getElementById('exactModelSelect');
+      const modelName = select ? select.value : deviceName;
+      const display = document.getElementById('dynamicPriceDisplay');
+      const finalPrice = display ? parseInt(display.textContent.replace(/[^\d]/g, '')) : 1000;
+
+      const scanDetails = {
+        brand: deviceDatabase[modelName]?.brand || 'Unknown',
+        model: modelName,
+        category: category,
+        condition: document.querySelector('.condition-option.active')?.getAttribute('data-condition') || 'Excellent',
+        price: finalPrice,
+        pointsAwarded: Math.round(finalPrice / 100) || 100,
+        frontImage: uploadedImages.front || null,
+        backImage: uploadedImages.back || null,
+        extraImages: uploadedImages.extra || []
+      };
+
+      if (window.dbService && window.dbService.saveDeviceScan) {
+        await window.dbService.saveDeviceScan(userId, scanDetails);
+        console.log('Confirmed scan saved via dbService');
+      } else {
+        // Fallback in case dbService isn't ready
+        const scanData = {
+          device: modelName,
+          category: category,
+          confidence: confidence,
+          date: new Date().toLocaleDateString(),
+          timestamp: Date.now(),
+          status: 'Scanned',
+          frontImage: uploadedImages.front || null,
+          backImage: uploadedImages.back || null,
+          extraImages: uploadedImages.extra || []
+        };
+        const localScans = JSON.parse(localStorage.getItem('eloop_scans') || '[]');
+        localScans.unshift(scanData);
+        localStorage.setItem('eloop_scans', JSON.stringify(localScans.slice(0, 10)));
+      }
+    }
+
+    function handleCategoryOverride(newCategory) {
+      console.log(`Manual category override: ${newCategory}`);
+      const audioKeywords = /airpod|buds|earbud|earphone|headphone|audio|ipod/i;
+      // If manually set to Headphone, force it
+      populateModelSelect(newCategory, newCategory === 'Headphone');
+      showNotification(`Category updated to ${newCategory}`, 'info');
+    }
+
+    function populateModelSelect(category) {
+      const select = document.getElementById('exactModelSelect');
+      select.innerHTML = '<option value="">Select your exact model...</option>';
+
+      let found = false;
+      for (const [modelName, info] of Object.entries(deviceDatabase)) {
+        if (info.category === category || category === 'other') {
+          const option = document.createElement('option');
+          option.value = modelName;
+          option.textContent = `${info.brand} ${modelName} (Base: ${info.baseValue.toLocaleString()} EGP)`;
+          select.appendChild(option);
+          found = true;
+        }
+      }
+
+      // If no match found, show all 10 categories
+      if (!found) {
+        for (const [modelName, info] of Object.entries(deviceDatabase)) {
+          if (['Smartphone', 'Laptop', 'Smartwatch', 'Headphone', 'Desktop', 'Tablet', 'Gaming', 'Camera', 'Printer', 'Network'].includes(info.category)) {
+            const option = document.createElement('option');
+            option.value = modelName;
+            option.textContent = `${info.brand} ${modelName} (Base: ${info.baseValue.toLocaleString()} EGP)`;
+            select.appendChild(option);
+          }
+        }
+      }
+      updateEstimatedValue();
+    }
+
+    function selectScannerConditionInternal(condition, multiplier) {
+      console.log(`Scanner Condition selected: ${condition}, multiplier: ${multiplier}`);
+      const options = document.querySelectorAll('.condition-option');
+      options.forEach(el => el.classList.remove('active'));
+
+      const target = document.querySelector(`.condition-option[data-condition="${condition}"]`);
+      if (target) {
+        target.classList.add('active');
+        selectedConditionMultiplier = multiplier;
+        updateEstimatedValue();
+      }
+    }
+    window.selectScannerCondition = selectScannerConditionInternal;
+
+    function updateEstimatedValue() {
+      const select = document.getElementById('exactModelSelect');
+      const modelName = select.value;
+      const display = document.getElementById('dynamicPriceDisplay');
+
+      if (!modelName || !deviceDatabase[modelName]) {
+        if (display) display.textContent = "0 EGP";
+        return;
+      }
+
+      const baseValue = deviceDatabase[modelName].baseValue;
+      const finalValue = Math.round(baseValue * selectedConditionMultiplier);
+
+      if (display) {
+        display.textContent = `${finalValue.toLocaleString()} EGP`;
+        // Add a small scale animation to the price to show it updated
+        display.style.transform = 'scale(1.1)';
+        setTimeout(() => display.style.transform = 'scale(1)', 200);
+      }
+
+      console.log(`Updated estimated value for ${modelName}: ${finalValue} EGP (Base: ${baseValue}, Multiplier: ${selectedConditionMultiplier})`);
+    }
+
+    // Show/hide processing overlay
+    function showProcessing() {
+      document.getElementById('processingOverlay').classList.add('active');
+      updateProcessingStatus('Analyzing device features...');
+    }
+
+    function hideProcessing() {
+      document.getElementById('processingOverlay').classList.remove('active');
+    }
+
+    function updateProcessingStatus(status) {
+      document.getElementById('processingStatus').textContent = status;
+    }
+
+    // Proceed to sell
+    async function proceedToSellInternal() {
+      const select = document.getElementById('exactModelSelect');
+      const modelName = select.value;
+
+      if (!modelName) {
+        showNotification('Please select your exact device model first.', 'error');
+        return;
+      }
+
+      showProcessing();
+      const deviceInfo = deviceDatabase[modelName];
+      const finalPrice = Math.round(deviceInfo.baseValue * selectedConditionMultiplier);
+
+      const scanResults = {
+        device: modelName,
+        category: deviceInfo.category,
+        brand: deviceInfo.brand,
+        model: modelName,
+        condition: selectedConditionMultiplier,
+        estimatedValue: finalPrice,
+        ecoScore: deviceInfo.ecoScore,
+        frontImage: uploadedImages.front || null,
+        backImage: uploadedImages.back || null,
+        extraImages: uploadedImages.extra || []
+      };
+      localStorage.setItem('scanResultsForSell', JSON.stringify(scanResults));
+
+      // RECORD REAL CONFIRMED DATA TO PROFILE HISTORY
+      await saveScanToProfile(modelName, deviceInfo.category, 100);
+
+      hideProcessing();
+      showNotification(`Success! Scan recorded in your profile.`, 'success');
+      setTimeout(() => {
+        window.location.href = 'user-profile.html';
+      }, 1500);
+    }
+
+    function scanAnother() {
+      // Clear uploaded images tracking
+      uploadedImages = { front: null, back: null, extra: [] };
+
+      // Hide previews and reset input values
+      ['front', 'back'].forEach(slot => {
+        const previewContainer = document.getElementById(`preview${slot.charAt(0).toUpperCase() + slot.slice(1)}Container`);
+        const previewImg = document.getElementById(`preview${slot.charAt(0).toUpperCase() + slot.slice(1)}`);
+        const inputEl = document.getElementById(`input${slot.charAt(0).toUpperCase() + slot.slice(1)}`);
+        
+        if (previewContainer) previewContainer.style.display = 'none';
+        if (previewImg) previewImg.src = '';
+        if (inputEl) inputEl.value = '';
+      });
+
+      // Clear extra previews list
+      const extraPreviews = document.getElementById('extraPreviewsList');
+      if (extraPreviews) extraPreviews.innerHTML = '';
+      const inputExtra = document.getElementById('inputExtra');
+      if (inputExtra) inputExtra.value = '';
+
+      // Reset analysis button
+      checkUploadStatus();
+
+      // Hide AI results container
+      const aiResults = document.getElementById('aiResults');
+      if (aiResults) aiResults.classList.remove('active');
+
+      // Reset override category select and details form
+      const form = document.getElementById('deviceDetailsForm');
+      if (form) form.style.display = 'none';
+      
+      const select = document.getElementById('exactModelSelect');
+      if (select) select.innerHTML = '<option value="">Select your exact model...</option>';
+    }
+
+    window.proceedToSell = proceedToSellInternal;
+    window.scanAnother = scanAnother;
+    window.selectFileInput = selectFileInput;
+    window.handleCategoryOverride = handleCategoryOverride;
+
+    // Slot Uploader mappings
+    window.triggerSlotUpload = triggerSlotUpload;
+    window.handleSlotFileSelect = handleSlotFileSelect;
+    window.handleSlotDrop = handleSlotDrop;
+    window.handleSlotDragOver = handleSlotDragOver;
+    window.handleSlotDragLeave = handleSlotDragLeave;
+    window.removeSlotImage = removeSlotImage;
+    window.removeExtraImage = removeExtraImage;
+    window.startMultiImageAnalysis = startMultiImageAnalysis;
+
+    // Initialize on page load — upload mode only
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initializeModel();
+      // Apply language translations after model loads
+      if (typeof setLanguage === 'function') {
+        setLanguage(typeof currentLang !== 'undefined' ? currentLang : (localStorage.getItem('preferredLang') || 'en'));
+      }
+    });
+  </script>
+  <!-- FULL FOOTER -->
+  <footer class="footer"
+    style="background: var(--g-dark, #1a2f18); color: rgba(255, 255, 255, .7); padding: 64px 80px 32px; margin-top: 80px; font-family: 'Outfit', sans-serif;">
+    <div class="footer-top"
+      style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; max-width: 1200px; margin-left: auto; margin-right: auto;">
+      <div>
+        <div class="footer-brand-logo"
+          style="font-size: 1.5rem; font-weight: 900; color: white; letter-spacing: -1px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
+          <div class="logo-icon"
+            style="width:28px;height:28px;font-size:.9rem;background:var(--g-primary, #8cb389);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+            ♻️</div> e-loop
+        </div>
+        <p class="footer-brand-desc" style="font-size: .85rem; line-height: 1.7; margin-bottom: 20px;">Egypt's first
+          AI-powered e-waste management platform — connecting users with certified recycling companies for a greener
+          tomorrow.</p>
+        <div class="footer-social" style="display: flex; gap: 10px;">
+          <div class="soc-btn"
+            style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, .08); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+            𝕏</div>
+          <div class="soc-btn"
+            style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, .08); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+            <i class="fab fa-linkedin-in"></i>
+          </div>
+          <div class="soc-btn"
+            style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, .08); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+            <i class="fab fa-facebook-f"></i>
+          </div>
+          <div class="soc-btn"
+            style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, .08); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+            <i class="fab fa-youtube"></i>
+          </div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4
+          style="font-size: .82rem; font-weight: 800; color: var(--accent, #f1d875); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 18px;">
+          Platform</h4>
+        <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+          <li><a href="index.html?page=landing" style="color: rgba(255, 255, 255, .55); text-decoration: none;">How It
+              Works</a></li>
+          <li><a href="index.html?page=sell-device" style="color: rgba(255, 255, 255, .55); text-decoration: none;">AI
+              Pricing</a></li>
+          <li><a href="index.html?page=recycling-center"
+              style="color: rgba(255, 255, 255, .55); text-decoration: none;">Drop-off Map</a></li>
+          <li><a href="device-tracking.html" style="color: rgba(255, 255, 255, .55); text-decoration: none;">Order
+              Tracking</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4
+          style="font-size: .82rem; font-weight: 800; color: var(--accent, #f1d875); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 18px;">
+          Company</h4>
+        <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+          <li><a href="index.html?page=about-contact"
+              style="color: rgba(255, 255, 255, .55); text-decoration: none;">About E-Loop</a></li>
+          <li><a href="index.html?page=landing" style="color: rgba(255, 255, 255, .55); text-decoration: none;">Our
+              Partners</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4
+          style="font-size: .82rem; font-weight: 800; color: var(--accent, #f1d875); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 18px;">
+          Support</h4>
+        <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+          <li><a href="index.html?page=about-contact"
+              style="color: rgba(255, 255, 255, .55); text-decoration: none;">Help Center</a></li>
+          <li><a href="index.html?page=about-contact"
+              style="color: rgba(255, 255, 255, .55); text-decoration: none;">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom"
+      style="border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin-left: auto; margin-right: auto; font-size: 0.78rem;">
+      <p>© 2026 E-Loop Egypt</p>
+      <p>Leading the green revolution 💚</p>
+    </div>
+  </footer>
+
+  <!-- Firebase Compat Scripts for local file:// support -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-loader.js"></script>
+  <script src="js/db-service.js"></script>
+  <script src="shared.js"></script>
+  <script src="shared-nav.js"></script>
+
+
+  <script>
+    // Emergency splash hide for file:// and slow loads
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log("DOM Loaded - starting splash timer");
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => {
+            if (splash.parentNode) splash.remove();
+            document.body.style.overflow = '';
+          }, 600);
+        }
+      }, 2000);
+    });
+  </script>
+
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+
+</html>

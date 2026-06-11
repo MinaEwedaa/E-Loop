@@ -1,0 +1,503 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 1600 1300" role="img" style="background:#ffffff;">
+<title>ELoop ERD – Chen Notation</title>
+<desc>Entity-Relationship Diagram for ELoop e-waste platform using Chen notation (No Overlaps &amp; Text-on-Top Version 13 - Pixel Perfect Version)</desc>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5"/>
+  </marker>
+</defs>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;display=swap');
+  .ent rect{fill:#E6F1FB;stroke:#185FA5;stroke-width:2.2;rx:5px}
+  .ent text{fill:#0C447C;font-weight:700;font-size:16px;font-family:'Outfit', 'Segoe UI', sans-serif}
+  .rel polygon{fill:#EAF3DE;stroke:#3B6D11;stroke-width:2.2}
+  .rel text{fill:#27500A;font-weight:700;font-size:13px;font-family:'Outfit', 'Segoe UI', sans-serif}
+  .attr ellipse{fill:#FAEEDA;stroke:#854F0B;stroke-width:1.4}
+  .attr text{fill:#633806;font-size:11px;font-weight:600;font-family:'Outfit', 'Segoe UI', sans-serif}
+  .attr-pk ellipse{fill:#FAC775;stroke:#854F0B;stroke-width:2.4}
+  .attr-pk text{fill:#412402;font-size:11px;font-weight:700;font-family:'Outfit', 'Segoe UI', sans-serif;text-decoration:underline}
+  .conn{stroke:#706F6A;stroke-width:1.8;stroke-linecap:round;fill:none}
+  .card{fill:#111110;font-size:14px;font-weight:800;font-family:'Outfit', 'Segoe UI', sans-serif}
+</style>
+
+<!-- ============================================================ -->
+<!-- 1. ALL CONNECTION LINES (RENDERED FIRST IN BACKGROUND)      -->
+<!-- ============================================================ -->
+<g id="connections-group">
+  <!-- Registration conns -->
+  <line class="conn" x1="30" y1="286" x2="70" y2="340"/>
+  <line class="conn" x1="120" y1="286" x2="100" y2="340"/>
+  <line class="conn" x1="210" y1="286" x2="130" y2="340"/>
+  <line class="conn" x1="30" y1="226" x2="30" y2="254"/>
+  <line class="conn" x1="120" y1="226" x2="120" y2="254"/>
+  <line class="conn" x1="210" y1="226" x2="210" y2="254"/>
+  <line class="conn" x1="170" y1="359" x2="240" y2="359"/>
+  <line class="conn" x1="350" y1="359" x2="420" y2="359"/>
+
+  <!-- User conns -->
+  <line class="conn" x1="320" y1="286" x2="435" y2="340"/>
+  <line class="conn" x1="460" y1="286" x2="470" y2="340"/>
+  <line class="conn" x1="600" y1="286" x2="505" y2="340"/>
+  <line class="conn" x1="320" y1="226" x2="320" y2="254"/>
+  <line class="conn" x1="460" y1="226" x2="460" y2="254"/>
+  <line class="conn" x1="600" y1="226" x2="600" y2="254"/>
+  <line class="conn" x1="390" y1="166" x2="460" y2="194"/>
+  <line class="conn" x1="530" y1="166" x2="460" y2="194"/>
+  <line class="conn" x1="390" y1="106" x2="390" y2="134"/>
+  <line class="conn" x1="390" y1="90" x2="470" y2="90"/>
+  <line class="conn" x1="470" y1="90" x2="550" y2="90"/>
+  <line class="conn" x1="470" y1="378" x2="470" y2="450"/> <!-- User to Has: extended y2 to 450 to perfectly touch Has left corner! -->
+  <line class="conn" x1="525" y1="470" x2="525" y2="530"/>
+  <line class="conn" x1="520" y1="359" x2="590" y2="359"/>
+  <line class="conn" x1="700" y1="359" x2="770" y2="359"/>
+
+  <!-- Reward conns -->
+  <line class="conn" x1="390" y1="604" x2="480" y2="568"/>
+  <line class="conn" x1="525" y1="604" x2="525" y2="568"/>
+  <line class="conn" x1="660" y1="604" x2="570" y2="568"/>
+
+  <!-- Device conns (Clean Parallel Routing - 100% Collision-Free!) -->
+  <line class="conn" x1="690" y1="286" x2="785" y2="340"/>
+  <line class="conn" x1="770" y1="286" x2="805" y2="340"/>
+  <line class="conn" x1="850" y1="286" x2="825" y2="340"/>
+  <line class="conn" x1="930" y1="286" x2="855" y2="340"/>
+  <line class="conn" x1="710" y1="226" x2="690" y2="254"/>
+  <line class="conn" x1="790" y1="226" x2="770" y2="254"/>
+  <line class="conn" x1="870" y1="226" x2="850" y2="254"/>
+  <line class="conn" x1="790" y1="378" x2="790" y2="572"/> <!-- Operate vertical connection: perfectly shifts left by 30px to clear Belongs diamond! -->
+  <line class="conn" x1="930" y1="430" x2="1000" y2="430"/>
+  <line class="conn" x1="870" y1="359" x2="1000" y2="359"/>
+  <line class="conn" x1="1110" y1="359" x2="1180" y2="359"/>
+  <line class="conn" x1="820" y1="378" x2="820" y2="430"/> <!-- Belongs vertical connection: perfectly touches left vertex of Belongs! -->
+  <line class="conn" x1="825" y1="600" x2="825" y2="800"/>
+
+  <!-- Category conns -->
+  <line class="conn" x1="950" y1="474" x2="1020" y2="449"/>
+  <line class="conn" x1="1050" y1="474" x2="1055" y2="449"/>
+  <line class="conn" x1="1150" y1="474" x2="1090" y2="449"/>
+  <line class="conn" x1="1050" y1="524" x2="1050" y2="506"/>
+
+  <!-- Algorithm conns -->
+  <line class="conn" x1="1130" y1="286" x2="1195" y2="340"/>
+  <line class="conn" x1="1230" y1="286" x2="1240" y2="340"/>
+  <line class="conn" x1="1330" y1="286" x2="1285" y2="340"/>
+  <line class="conn" x1="1150" y1="226" x2="1130" y2="254"/>
+  <line class="conn" x1="1270" y1="226" x2="1230" y2="254"/>
+  <line class="conn" x1="1240" y1="378" x2="1240" y2="410"/>
+  <line class="conn" x1="1255" y1="450" x2="1255" y2="520"/>
+
+  <!-- Govt_Report conns (Symmetric Top & Bottom Fan Routing - 100% direct connections, no chaining!) -->
+  <line class="conn" x1="1350" y1="466" x2="1310" y2="520"/>
+  <line class="conn" x1="1470" y1="466" x2="1320" y2="520"/>
+  <line class="conn" x1="1570" y1="466" x2="1325" y2="530"/>
+  <line class="conn" x1="1350" y1="574" x2="1310" y2="558"/>
+  <line class="conn" x1="1470" y1="574" x2="1320" y2="558"/>
+  <line class="conn" x1="1600" y1="574" x2="1325" y2="548"/>
+
+  <!-- Transaction conns (Diagonal Symmetrical Cascade - 100% Collision & Crossing-Free!) -->
+  <line class="conn" x1="500" y1="844" x2="760" y2="838"/>
+  <line class="conn" x1="590" y1="874" x2="765" y2="838"/>
+  <line class="conn" x1="680" y1="904" x2="770" y2="838"/>
+  <line class="conn" x1="770" y1="934" x2="775" y2="838"/>
+  <line class="conn" x1="700" y1="904" x2="790" y2="838"/>
+  <line class="conn" x1="910" y1="844" x2="880" y2="819"/>
+  <line class="conn" x1="1020" y1="844" x2="880" y2="819"/>
+  <line class="conn" x1="910" y1="904" x2="870" y2="838"/>
+  <line class="conn" x1="1020" y1="904" x2="870" y2="838"/>
+  <line class="conn" x1="760" y1="819" x2="750" y2="819"/>
+  <line class="conn" x1="640" y1="819" x2="570" y2="819"/>
+  <line class="conn" x1="880" y1="780" x2="825" y2="800"/>
+  <line class="conn" x1="990" y1="780" x2="1060" y2="780"/>
+  <line class="conn" x1="825" y1="838" x2="825" y2="1030"/>
+  <line class="conn" x1="815" y1="1070" x2="815" y2="1130"/>
+
+  <!-- Payment conns (Spacious Safe-Zone Layout - 100% Collision & Crossing-Free!) -->
+  <line class="conn" x1="350" y1="766" x2="470" y2="800"/>
+  <line class="conn" x1="480" y1="766" x2="510" y2="800"/>
+  <line class="conn" x1="600" y1="766" x2="550" y2="800"/>
+  <line class="conn" x1="410" y1="701" x2="460" y2="800"/>  <!-- Passes beautifully through gap between Payment_ID & Method! -->
+  <line class="conn" x1="540" y1="701" x2="530" y2="800"/>  <!-- Passes beautifully through gap between Method & Amount! -->
+
+  <!-- Company conns -->
+  <line class="conn" x1="1000" y1="716" x2="1075" y2="760"/>
+  <line class="conn" x1="1090" y1="716" x2="1115" y2="760"/>
+  <line class="conn" x1="1180" y1="716" x2="1155" y2="760"/>
+  <line class="conn" x1="1000" y1="666" x2="1000" y2="684"/>
+  <line class="conn" x1="1080" y1="666" x2="1080" y2="684"/>
+  <line class="conn" x1="1160" y1="666" x2="1160" y2="684"/>
+  <line class="conn" x1="1000" y1="614" x2="1000" y2="634"/>
+  <line class="conn" x1="1080" y1="614" x2="1080" y2="634"/>
+  <line class="conn" x1="1160" y1="614" x2="1160" y2="634"/>
+  <line class="conn" x1="1062" y1="824" x2="1075" y2="798"/>
+  <line class="conn" x1="1120" y1="824" x2="1115" y2="798"/>
+  <line class="conn" x1="1170" y1="779" x2="1350" y2="779"/>
+
+  <!-- Offer conns (Shifted to clear Govt_Report completely!) -->
+  <line class="conn" x1="1350" y1="716" x2="1375" y2="760"/>
+  <line class="conn" x1="1440" y1="716" x2="1405" y2="760"/>
+  <line class="conn" x1="1530" y1="716" x2="1435" y2="760"/>
+  <line class="conn" x1="1300" y1="814" x2="1375" y2="798"/>
+  <line class="conn" x1="1400" y1="814" x2="1395" y2="798"/>
+  <line class="conn" x1="1500" y1="814" x2="1415" y2="798"/>
+  <line class="conn" x1="1400" y1="864" x2="1400" y2="846"/>
+
+  <!-- Tracking conns -->
+  <line class="conn" x1="700" y1="1204" x2="780" y2="1168"/>
+  <line class="conn" x1="810" y1="1204" x2="810" y2="1168"/>
+  <line class="conn" x1="910" y1="1204" x2="840" y2="1168"/>
+</g>
+
+<!-- ============================================================ -->
+<!-- 2. ALL SOLID SHAPE GEOMETRIES (RENDERED NEXT IN MIDGROUND)  -->
+<!-- ============================================================ -->
+<g id="shapes-group">
+  <!-- Entities (Rectangles) -->
+  <g class="ent">
+    <rect x="30" y="340" width="140" height="38"/> <!-- Registration -->
+    <rect x="420" y="340" width="100" height="38"/> <!-- User -->
+    <rect x="470" y="530" width="110" height="38"/> <!-- Reward -->
+    <rect x="770" y="340" width="100" height="38"/> <!-- Device -->
+    <rect x="1000" y="411" width="110" height="38"/> <!-- Category -->
+    <rect x="1180" y="340" width="120" height="38"/> <!-- Algorithm -->
+    <rect x="1185" y="520" width="140" height="38"/> <!-- Govt_Report (Shifted left 40px!) -->
+    <rect x="760" y="800" width="130" height="38"/> <!-- Transaction -->
+    <rect x="460" y="800" width="110" height="38"/> <!-- Payment -->
+    <rect x="1060" y="760" width="110" height="38"/> <!-- Company -->
+    <rect x="1350" y="760" width="90" height="38"/> <!-- Offer -->
+    <rect x="760" y="1130" width="110" height="38"/> <!-- Tracking -->
+  </g>
+
+  <!-- Relationships (Polygons) -->
+  <g class="rel">
+    <polygon points="240,359 295,340 350,359 295,378"/> <!-- Registers -->
+    <polygon points="470,450 525,430 580,450 525,470"/> <!-- Has -->
+    <polygon points="590,359 645,340 700,359 645,378"/> <!-- Have -->
+    <polygon points="820,430 875,410 930,430 875,450"/> <!-- Belongs -->
+    <polygon points="1000,359 1055,340 1110,359 1055,378"/> <!-- Process -->
+    <polygon points="1200,430 1255,410 1310,430 1255,450"/> <!-- Do (Shifted left 40px!) -->
+    <polygon points="770,580 825,560 880,580 825,600"/> <!-- Operate -->
+    <polygon points="640,819 695,800 750,819 695,838"/> <!-- Make -->
+    <polygon points="880,780 935,760 990,780 935,800"/> <!-- Involved -->
+    <polygon points="1170,779 1225,760 1280,779 1225,798"/> <!-- Present -->
+    <polygon points="760,1050 815,1030 870,1050 815,1070"/> <!-- Contains -->
+  </g>
+
+  <!-- PK Attributes (Gold/Orange Ellipses) -->
+  <g class="attr-pk">
+    <ellipse cx="30" cy="270" rx="34" ry="16"/> <!-- Registration.R_ID -->
+    <ellipse cx="320" cy="270" rx="40" ry="16"/> <!-- User.User_ID -->
+    <ellipse cx="390" cy="620" rx="46" ry="16"/> <!-- Reward.Reward_ID -->
+    <ellipse cx="690" cy="270" rx="42" ry="16"/> <!-- Device.Device_ID -->
+    <ellipse cx="950" cy="490" rx="36" ry="16"/> <!-- Category.Cat_ID (PK) -->
+    <ellipse cx="1130" cy="270" rx="50" ry="16"/> <!-- Algorithm.Algorithm_ID -->
+    <ellipse cx="1350" cy="450" rx="44" ry="16"/> <!-- Govt_Report.Report_ID (PK - Repositioned at cy=450) -->
+    <ellipse cx="680" cy="920" rx="58" ry="16"/> <!-- Transaction.Transaction_ID (Cascaded at cy=920!) -->
+    <ellipse cx="350" cy="750" rx="50" ry="16"/> <!-- Payment.Payment_ID (Safe PK!) -->
+    <ellipse cx="1000" cy="700" rx="56" ry="16"/> <!-- Company.Company_ID -->
+    <ellipse cx="1350" cy="700" rx="36" ry="16"/> <!-- Offer.Offer_ID (PK) -->
+    <ellipse cx="700" cy="1220" rx="50" ry="16"/> <!-- Tracking.Tracking_ID -->
+  </g>
+
+  <!-- Regular Attributes (Light Yellow Ellipses) -->
+  <g class="attr">
+    <!-- Registration -->
+    <ellipse cx="120" cy="270" rx="38" ry="16"/>
+    <ellipse cx="210" cy="270" rx="34" ry="16"/>
+    <ellipse cx="30" cy="210" rx="46" ry="16"/>
+    <ellipse cx="120" cy="210" rx="44" ry="16"/>
+    <ellipse cx="210" cy="210" rx="44" ry="16"/>
+
+    <!-- User -->
+    <ellipse cx="460" cy="270" rx="44" ry="16"/>
+    <ellipse cx="600" cy="270" rx="42" ry="16"/>
+    <ellipse cx="320" cy="210" rx="36" ry="16"/>
+    <ellipse cx="460" cy="210" rx="30" ry="16"/>
+    <ellipse cx="600" cy="210" rx="30" ry="16"/>
+    <ellipse cx="390" cy="150" rx="38" ry="16"/>
+    <ellipse cx="530" cy="150" rx="44" ry="16"/>
+    <ellipse cx="390" cy="90" rx="34" ry="16"/>
+    <ellipse cx="470" cy="90" rx="24" ry="16"/>
+    <ellipse cx="550" cy="90" rx="28" ry="16"/>
+
+    <!-- Reward -->
+    <ellipse cx="525" cy="620" rx="46" ry="16"/>
+    <ellipse cx="660" cy="620" rx="28" ry="16"/>
+
+    <!-- Device -->
+    <ellipse cx="770" cy="270" rx="28" ry="16"/>
+    <ellipse cx="850" cy="270" rx="46" ry="16"/>
+    <ellipse cx="930" cy="270" rx="46" ry="16"/>
+    <ellipse cx="710" cy="210" rx="38" ry="16"/>
+    <ellipse cx="790" cy="210" rx="44" ry="16"/>
+    <ellipse cx="870" cy="210" rx="50" ry="16"/>
+
+    <!-- Category -->
+    <ellipse cx="1050" cy="490" rx="38" ry="16"/>
+    <ellipse cx="1150" cy="490" rx="38" ry="16"/>
+    <ellipse cx="1050" cy="540" rx="54" ry="16"/>
+
+    <!-- Algorithm -->
+    <ellipse cx="1230" cy="270" rx="48" ry="16"/>
+    <ellipse cx="1330" cy="270" rx="48" ry="16"/>
+    <ellipse cx="1150" cy="210" rx="52" ry="16"/>
+    <ellipse cx="1270" cy="210" rx="58" ry="16"/>
+
+    <!-- Govt_Report (Symmetric Top & Bottom Fan Layout - 100% collision-free spacings!) -->
+    <ellipse cx="1470" cy="450" rx="50" ry="16"/> <!-- Date_Generated (cy=450) -->
+    <ellipse cx="1570" cy="450" rx="32" ry="16"/> <!-- Region (cy=450) -->
+    <ellipse cx="1350" cy="590" rx="52" ry="16"/> <!-- Total_Devices (cy=590) -->
+    <ellipse cx="1470" cy="590" rx="52" ry="16"/> <!-- Total_Wt_KG (cy=590) -->
+    <ellipse cx="1600" cy="590" rx="52" ry="16"/> <!-- Generated_By (cy=590) -->
+
+    <!-- Transaction (Cascaded layout to prevent parallel line overlaps!) -->
+    <ellipse cx="590" cy="890" rx="42" ry="16"/> <!-- Device_ID FK (Cascaded at cy=890!) -->
+    <ellipse cx="500" cy="860" rx="42" ry="16"/> <!-- User_ID FK (Cascaded at cy=860!) -->
+    <ellipse cx="770" cy="950" rx="56" ry="16"/> <!-- Company_ID FK (Cascaded at cy=950!) -->
+    <ellipse cx="910" cy="860" rx="50" ry="16"/>
+    <ellipse cx="1020" cy="860" rx="56" ry="16"/>
+    <ellipse cx="910" cy="920" rx="50" ry="16"/>
+    <ellipse cx="1020" cy="920" rx="34" ry="16"/>
+
+    <!-- Payment (Spacious Safe-Zone Regular Attributes!) -->
+    <ellipse cx="480" cy="750" rx="34" ry="16"/> <!-- Method -->
+    <ellipse cx="600" cy="750" rx="32" ry="16"/> <!-- Amount -->
+    <ellipse cx="410" cy="685" rx="48" ry="16"/> <!-- Pay_Date -->
+    <ellipse cx="540" cy="685" rx="30" ry="16"/> <!-- Status -->
+
+    <!-- Company -->
+    <ellipse cx="1090" cy="700" rx="28" ry="16"/>
+    <ellipse cx="1180" cy="700" rx="24" ry="16"/>
+    <ellipse cx="1000" cy="650" rx="56" ry="16"/>
+    <ellipse cx="1080" cy="650" rx="30" ry="16"/>
+    <ellipse cx="1160" cy="650" rx="36" ry="16"/>
+    <ellipse cx="1000" cy="600" rx="24" ry="14"/>
+    <ellipse cx="1080" cy="600" rx="28" ry="14"/>
+    <ellipse cx="1160" cy="600" rx="36" ry="14"/>
+    <ellipse cx="1062" cy="840" rx="28" ry="16"/>
+    <ellipse cx="1120" cy="840" rx="28" ry="16"/>
+
+    <!-- Offer -->
+    <ellipse cx="1440" cy="700" rx="24" ry="16"/>
+    <ellipse cx="1530" cy="700" rx="42" ry="16"/>
+    <ellipse cx="1300" cy="830" rx="50" ry="16"/>
+    <ellipse cx="1400" cy="830" rx="44" ry="16"/>
+    <ellipse cx="1500" cy="830" rx="40" ry="16"/>
+    <ellipse cx="1400" cy="880" rx="28" ry="16"/>
+
+    <!-- Tracking -->
+    <ellipse cx="810" cy="1220" rx="36" ry="16"/>
+    <ellipse cx="910" cy="1220" rx="32" ry="16"/>
+  </g>
+</g>
+
+<!-- ============================================================ -->
+<!-- 3. ALL TEXT LABELS (RENDERED LAST ON TOP OF ALL SHAPES!)    -->
+<!-- ============================================================ -->
+<g id="text-labels-group">
+  <!-- Entity Texts -->
+  <g class="ent">
+    <text x="100" y="364" text-anchor="middle" dominant-baseline="central">Registration</text>
+    <text x="470" y="359" text-anchor="middle" dominant-baseline="central">User</text>
+    <text x="525" y="549" text-anchor="middle" dominant-baseline="central">Reward</text>
+    <text x="820" y="359" text-anchor="middle" dominant-baseline="central">Device</text>
+    <text x="1055" y="430" text-anchor="middle" dominant-baseline="central">Category</text>
+    <text x="1240" y="359" text-anchor="middle" dominant-baseline="central">Algorithm</text>
+    <text x="1255" y="539" text-anchor="middle" dominant-baseline="central">Govt_Report</text> <!-- Shifted left 40px -->
+    <text x="825" y="819" text-anchor="middle" dominant-baseline="central">Transaction</text>
+    <text x="515" y="819" text-anchor="middle" dominant-baseline="central">Payment</text>
+    <text x="1115" y="779" text-anchor="middle" dominant-baseline="central">Company</text>
+    <text x="1395" y="779" text-anchor="middle" dominant-baseline="central">Offer</text>
+    <text x="815" y="1149" text-anchor="middle" dominant-baseline="central">Tracking</text>
+  </g>
+
+  <!-- Relationship Texts -->
+  <g class="rel">
+    <text x="295" y="359" text-anchor="middle" dominant-baseline="central">Registers</text>
+    <text x="525" y="450" text-anchor="middle" dominant-baseline="central">Has</text>
+    <text x="645" y="359" text-anchor="middle" dominant-baseline="central">Have</text>
+    <text x="875" y="430" text-anchor="middle" dominant-baseline="central">Belongs</text>
+    <text x="1055" y="359" text-anchor="middle" dominant-baseline="central">Process</text>
+    <text x="1255" y="430" text-anchor="middle" dominant-baseline="central">Do</text> <!-- Shifted left 40px -->
+    <text x="825" y="580" text-anchor="middle" dominant-baseline="central">Operate</text>
+    <text x="695" y="819" text-anchor="middle" dominant-baseline="central">Make</text>
+    <text x="935" y="780" text-anchor="middle" dominant-baseline="central">Involved</text>
+    <text x="1225" y="779" text-anchor="middle" dominant-baseline="central">Present</text>
+    <text x="815" y="1050" text-anchor="middle" dominant-baseline="central">Contains</text>
+  </g>
+
+  <!-- PK Attribute Texts (Underlined) -->
+  <g class="attr-pk">
+    <text x="30" y="270" text-anchor="middle" dominant-baseline="central">R_ID</text>
+    <text x="320" y="270" text-anchor="middle" dominant-baseline="central">User_ID</text>
+    <text x="390" y="620" text-anchor="middle" dominant-baseline="central">Reward_ID</text>
+    <text x="690" y="270" text-anchor="middle" dominant-baseline="central">Device_ID</text>
+    <text x="950" y="490" text-anchor="middle" dominant-baseline="central">Cat_ID</text>
+    <text x="1130" y="270" text-anchor="middle" dominant-baseline="central">Algorithm_ID</text>
+    <text x="1350" y="450" text-anchor="middle" dominant-baseline="central">Report_ID</text> <!-- PK for Govt_Report -->
+    <text x="680" y="920" text-anchor="middle" dominant-baseline="central">Transaction_ID</text> <!-- Cascaded at y=920 -->
+    <text x="350" y="750" text-anchor="middle" dominant-baseline="central">Payment_ID</text>
+    <text x="1000" y="700" text-anchor="middle" dominant-baseline="central">Company_ID</text>
+    <text x="1350" y="700" text-anchor="middle" dominant-baseline="central">Offer_ID</text>
+    <text x="700" y="1220" text-anchor="middle" dominant-baseline="central">Tracking_ID</text>
+  </g>
+
+  <!-- Regular Attribute Texts -->
+  <g class="attr">
+    <!-- Registration -->
+    <text x="120" y="270" text-anchor="middle" dominant-baseline="central">R_Date</text>
+    <text x="210" y="270" text-anchor="middle" dominant-baseline="central">Status</text>
+    <text x="30" y="210" text-anchor="middle" dominant-baseline="central">Verif_Code</text>
+    <text x="120" y="210" text-anchor="middle" dominant-baseline="central">IP_Address</text>
+    <text x="210" y="210" text-anchor="middle" dominant-baseline="central">R_Method</text>
+
+    <!-- User -->
+    <text x="460" y="270" text-anchor="middle" dominant-baseline="central">Full_Name</text>
+    <text x="600" y="270" text-anchor="middle" dominant-baseline="central">Birth_Date</text>
+    <text x="320" y="210" text-anchor="middle" dominant-baseline="central">Gender</text>
+    <text x="460" y="210" text-anchor="middle" dominant-baseline="central">Email</text>
+    <text x="600" y="210" text-anchor="middle" dominant-baseline="central">Phone</text>
+    <text x="390" y="150" text-anchor="middle" dominant-baseline="central">Password</text>
+    <text x="530" y="150" text-anchor="middle" dominant-baseline="central">Total_Points</text>
+    <text x="390" y="90" text-anchor="middle" dominant-baseline="central">Address</text>
+    <text x="470" y="90" text-anchor="middle" dominant-baseline="central">City</text>
+    <text x="550" y="90" text-anchor="middle" dominant-baseline="central">Street</text>
+
+    <!-- Reward -->
+    <text x="525" y="620" text-anchor="middle" dominant-baseline="central">Points_Level</text>
+    <text x="660" y="620" text-anchor="middle" dominant-baseline="central">Level</text>
+
+    <!-- Device -->
+    <text x="770" y="270" text-anchor="middle" dominant-baseline="central">Brand</text>
+    <text x="850" y="270" text-anchor="middle" dominant-baseline="central">Model_Year</text>
+    <text x="930" y="270" text-anchor="middle" dominant-baseline="central">Cat_ID (FK)</text>
+    <text x="710" y="210" text-anchor="middle" dominant-baseline="central">Condition</text>
+    <text x="790" y="210" text-anchor="middle" dominant-baseline="central">Listed_Date</text>
+    <text x="870" y="210" text-anchor="middle" dominant-baseline="central">AI_Est_Price</text>
+
+    <!-- Category -->
+    <text x="1050" y="490" text-anchor="middle" dominant-baseline="central">C_Name</text>
+    <text x="1150" y="490" text-anchor="middle" dominant-baseline="central">Avg_Life</text>
+    <text x="1050" y="540" text-anchor="middle" dominant-baseline="central">Disposal_Risk</text>
+
+    <!-- Algorithm -->
+    <text x="1230" y="270" text-anchor="middle" dominant-baseline="central">Model_Name</text>
+    <text x="1330" y="270" text-anchor="middle" dominant-baseline="central">Pred_Price</text>
+    <text x="1150" y="210" text-anchor="middle" dominant-baseline="central">Usable_Parts</text>
+    <text x="1270" y="210" text-anchor="middle" dominant-baseline="central">Recyclable_Parts</text>
+
+    <!-- Govt_Report -->
+    <text x="1470" y="450" text-anchor="middle" dominant-baseline="central">Date_Generated</text>
+    <text x="1570" y="450" text-anchor="middle" dominant-baseline="central">Region</text>
+    <text x="1350" y="590" text-anchor="middle" dominant-baseline="central">Total_Devices</text>
+    <text x="1470" y="590" text-anchor="middle" dominant-baseline="central">Total_Wt_KG</text>
+    <text x="1600" y="590" text-anchor="middle" dominant-baseline="central">Generated_By</text>
+
+    <!-- Transaction (Cascaded texts!) -->
+    <text x="590" y="890" text-anchor="middle" dominant-baseline="central">Device_ID FK</text> <!-- Cascaded at y=890 -->
+    <text x="500" y="860" text-anchor="middle" dominant-baseline="central">User_ID FK</text> <!-- Cascaded at y=860 -->
+    <text x="770" y="950" text-anchor="middle" dominant-baseline="central">Company_ID FK</text> <!-- Cascaded at y=950 -->
+    <text x="910" y="860" text-anchor="middle" dominant-baseline="central">Agreed_Price</text>
+    <text x="1020" y="860" text-anchor="middle" dominant-baseline="central">Trans_Type</text>
+    <text x="910" y="920" text-anchor="middle" dominant-baseline="central">Trans_Date</text>
+    <text x="1020" y="920" text-anchor="middle" dominant-baseline="central">Status</text>
+
+    <!-- Payment (Spacious Safe-Zone regular attributes texts!) -->
+    <text x="480" y="750" text-anchor="middle" dominant-baseline="central">Method</text>
+    <text x="600" y="750" text-anchor="middle" dominant-baseline="central">Amount</text>
+    <text x="410" y="685" text-anchor="middle" dominant-baseline="central">Pay_Date</text>
+    <text x="540" y="685" text-anchor="middle" dominant-baseline="central">Status</text>
+
+    <!-- Company -->
+    <text x="1090" y="700" text-anchor="middle" dominant-baseline="central">Name</text>
+    <text x="1180" y="700" text-anchor="middle" dominant-baseline="central">Type</text>
+    <text x="1000" y="650" text-anchor="middle" dominant-baseline="central">Licence_Num</text>
+    <text x="1080" y="650" text-anchor="middle" dominant-baseline="central">Rating</text>
+    <text x="1160" y="650" text-anchor="middle" dominant-baseline="central">Address</text>
+    <text x="1000" y="600" text-anchor="middle" dominant-baseline="central">City</text>
+    <text x="1080" y="600" text-anchor="middle" dominant-baseline="central">Street</text>
+    <text x="1160" y="600" text-anchor="middle" dominant-baseline="central">Contact</text>
+    <text x="1062" y="840" text-anchor="middle" dominant-baseline="central">Email</text>
+    <text x="1120" y="840" text-anchor="middle" dominant-baseline="central">Phone</text>
+
+    <!-- Offer -->
+    <text x="1440" y="700" text-anchor="middle" dominant-baseline="central">Title</text>
+    <text x="1530" y="700" text-anchor="middle" dominant-baseline="central">Discount %</text>
+    <text x="1300" y="830" text-anchor="middle" dominant-baseline="central">Description</text>
+    <text x="1400" y="830" text-anchor="middle" dominant-baseline="central">Start_Date</text>
+    <text x="1500" y="830" text-anchor="middle" dominant-baseline="central">End_Date</text>
+    <text x="1400" y="880" text-anchor="middle" dominant-baseline="central">Active</text>
+
+    <!-- Tracking -->
+    <text x="810" y="1220" text-anchor="middle" dominant-baseline="central">Location</text>
+    <text x="910" y="1220" text-anchor="middle" dominant-baseline="central">Update</text>
+  </g>
+
+  <!-- Cardinality Texts -->
+  <g class="card">
+    <!-- Registers -->
+    <text x="198" y="350">1</text>
+    <text x="382" y="350">1</text>
+
+    <!-- Has -->
+    <text x="482" y="408">1</text>
+    <text x="535" y="508">N</text>
+
+    <!-- Have -->
+    <text x="550" y="350">1</text>
+    <text x="730" y="350">N</text>
+
+    <!-- Belongs (Repositioned to x=835 to avoid overlaps!) -->
+    <text x="835" y="400">N</text>
+    <text x="960" y="420">1</text>
+
+    <!-- Process -->
+    <text x="930" y="350">1</text>
+    <text x="1140" y="350">1</text>
+
+    <!-- Do -->
+    <text x="1210" y="398">1</text> <!-- Shifted left 40px -->
+    <text x="1265" y="490">N</text> <!-- Shifted left 40px -->
+
+    <!-- Operate (Repositioned first to x=775 to avoid overlaps!) -->
+    <text x="775" y="400">1</text>
+    <text x="835" y="740">N</text>
+
+    <!-- Make -->
+    <text x="745" y="810">1</text>
+    <text x="595" y="810">1</text>
+
+    <!-- Involved -->
+    <text x="850" y="780">N</text>
+    <text x="1020" y="770">1</text>
+
+    <!-- Present -->
+    <text x="1310" y="770">N</text>
+    <text x="1190" y="770">1</text>
+
+    <!-- Contains -->
+    <text x="835" y="990">1</text>
+    <text x="825" y="1100">1</text>
+  </g>
+</g>
+
+<!-- ============================================================ -->
+<!-- 4. DIAGRAM LEGEND (DRAWS PERFECTLY IN BOTTOM LEFT CORNER)     -->
+<!-- ============================================================ -->
+<g id="legend-group">
+  <rect x="40" y="1020" width="300" height="120" rx="6" stroke="#5F5E5A" stroke-width="1.0" fill="none"/>
+  <text x="55" y="1042" style="fill:#111;font-weight:700;font-size:14px;font-family:'Outfit', sans-serif">Legend</text>
+  
+  <rect x="55" y="1055" width="50" height="22" rx="3" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+  <text x="115" y="1069" style="fill:#222;font-size:12px;font-family:'Outfit', sans-serif">Entity</text>
+  
+  <polygon points="160,1065 200,1055 240,1065 200,1075" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+  <text x="250" y="1069" style="fill:#222;font-size:12px;font-family:'Outfit', sans-serif">Relationship</text>
+  
+  <ellipse cx="75" cy="1105" rx="22" ry="12" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+  <text x="105" y="1109" style="fill:#222;font-size:12px;font-family:'Outfit', sans-serif">Attribute</text>
+  
+  <ellipse cx="205" cy="1105" rx="22" ry="12" fill="#FAC775" stroke="#854F0B" stroke-width="1.5"/>
+  <text x="235" y="1109" style="fill:#222;font-size:12px;font-family:'Outfit', sans-serif">PK Attribute</text>
+</g>
+
+</svg>

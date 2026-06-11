@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — My Profile</title>
+
+  <!-- SEO -->
+  <meta name="description" content="Your personal dashboard on E-Loop. View your eco-points, CO₂ saved, submissions and achievements.">
+  <meta property="og:title" content="E-Loop — My Profile" />
+  <meta property="og:description" content="Track your recycling impact, view rewards and manage your device submissions." />
+  <meta property="og:image" content="../ai_phone_scanner.png" />
+  <meta property="og:type" content="website" />
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+
+  <!-- Splash Screen (kept for consistency) -->
+  <div id="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo"><span style="display:flex;align-items:center;justify-content:center;transform:rotate(-5deg);">♻️</span></div>
+      <h1 class="splash-name">e-loop</h1>
+      <p class="splash-tagline">Smart E-Waste Future</p>
+    </div>
+  </div>
+
+  <!-- Profile Page -->
+  <div id="user-profile" class="page" style="min-height:100vh; background: var(--bg);">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="nav-logo">
+        <div class="logo-icon">♻️</div>
+        e-loop
+      </div>
+      <div class="nav-links">
+        <a href="#" onclick="switchPage('landing')" data-t="home">Home</a>
+        <a href="#" onclick="switchPage('sell-device')" data-t="sell">Sell Device</a>
+        <a href="#" onclick="switchPage('user-profile')" style="font-weight:700; color:var(--g-dark);" data-t="profile">My Profile</a>
+        <a href="#" onclick="switchPage('recycling-center')" data-t="recycling">Recycling center</a>
+        <a href="#" onclick="switchPage('about-contact')" data-t="about">About &amp; Contact</a>
+      </div>
+      <div class="page-switcher">
+        <button class="sw-btn" data-page="landing" onclick="switchPage('landing')">🌐 Landing</button>
+        <button class="sw-btn" data-page="recycling-center" onclick="switchPage('recycling-center')">♻️ Recycling</button>
+        <button class="sw-btn" data-page="admin" onclick="switchPage('admin')">📊 Admin</button>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-lang" onclick="toggleLanguage()"><i class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+        <button class="btn-ghost" onclick="switchPage('auth-page')" data-t="signin">Sign In</button>
+        <button class="btn-nav-cta" data-t="getStarted">Get Started Free →</button>
+      </div>
+    </nav>
+
+    <!-- Profile Container -->
+    <div class="profile-container">
+      <div class="profile-header">
+        <div class="ph-user">
+          <div class="profile-av">M</div>
+          <div>
+            <h2 id="profile-name" style="font-weight:900; color:var(--g-dark);">Welcome back, Matrix!</h2>
+            <p style="color:var(--muted); font-size:0.9rem;">Member since March 2026 • Eco-Warrior Level 2</p>
+          </div>
+        </div>
+        <button class="btn-wizard-green" style="padding:12px 24px; border-radius:50px; font-weight:700; border:none;" onclick="switchPage('sell-device')">+ Sell New Device</button>
+      </div>
+
+      <!-- Impact Stats -->
+      <div class="impact-grid">
+        <div class="impact-card"><div class="ic-val" id="prof-co2">0.0</div><div class="ic-label">🌱 KG CO2 Saved</div></div>
+        <div class="impact-card"><div class="ic-val" id="prof-points">0</div><div class="ic-label">⭐ Eco-Points Cards</div></div>
+        <div class="impact-card"><div class="ic-val" id="prof-trees">0.0</div><div class="ic-label">🌳 Trees Equivalent</div></div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="dash-section-title">🏆 Your Achievements</div>
+      <div class="badge-row" id="badge-container">
+        <div class="badge-item unlocked">
+          <div class="badge-icon">🌱</div>
+          <div class="badge-info"><h5>Green Starter</h5><p>First device recycled</p></div>
+        </div>
+        <div class="badge-item" id="badge-warrior">
+          <div class="badge-icon">⚔️</div>
+          <div class="badge-info"><h5>Waste Warrior</h5><p>Recycle 5+ devices</p></div>
+        </div>
+        <div class="badge-item" id="badge-guardian">
+          <div class="badge-icon">🌍</div>
+          <div class="badge-info"><h5>Earth Guardian</h5><p>Save 100kg of CO2</p></div>
+        </div>
+      </div>
+
+      <!-- Submissions Table -->
+      <div class="dash-section-title">📂 My Submissions</div>
+      <div class="subs-card">
+        <table class="subs-table">
+          <thead>
+            <tr>
+              <th>Device</th>
+              <th>Date</th>
+              <th>Value</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="userSubmissionsList">
+            <!-- Dynamic rows injected by renderUserProfile() -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FOOTER (same as other pages) -->
+    <footer class="footer">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-logo"><div class="logo-icon" style="width:28px;height:28px;font-size:.9rem;">♻️</div> e-loop</div>
+          <p class="footer-brand-desc">Egypt's first AI-powered e-waste management platform — connecting users with certified recycling companies for a greener tomorrow.</p>
+          <div class="footer-social">
+            <div class="soc-btn">𝕏</div><div class="soc-btn">in</div><div class="soc-btn">f</div><div class="soc-btn">▶</div>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#">How It Works</a></li>
+            <li><a href="#">AI Pricing</a></li>
+            <li><a href="#">Drop-off Map</a></li>
+            <li><a href="#">Rewards</a></li>
+            <li><a href="#">Order Tracking</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About E-Loop</a></li>
+            <li><a href="#">Our Partners</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press &amp; Media</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 E-Loop</p>
+        <div id="google_translate_element"></div>
+        <p>Made with 💚 for a greener Egypt</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Shared JS -->
+  <script src="../shared/shared.js"></script>
+  <script>
+    // Initialize page-specific logic after shared utilities load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderUserProfile();
+    });
+  </script>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>

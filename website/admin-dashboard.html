@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — Government & Admin ESG Portal</title>
+  <meta name="description"
+    content="E-Loop Government and Admin ESG Impact Portal. Environmental reports and active transaction audits.">
+
+  <!-- Fonts & Icons -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Cairo:wght@400;600;700;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Admin Premium Theme Override - E-Loop Aesthetic */
+    .admin-container {
+      max-width: 1300px;
+      margin: 40px auto;
+      padding: 0 4%;
+    }
+
+    .admin-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      padding-bottom: 30px;
+      margin-bottom: 40px;
+    }
+
+    .admin-title h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--g-dark, #1a2f18), var(--g-primary, #8cb389));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-report {
+      background: linear-gradient(135deg, var(--g-primary, #8cb389) 0%, var(--g-dark, #1a2f18) 100%);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 25px rgba(140, 179, 137, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .btn-report:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(26, 47, 24, 0.25);
+    }
+
+    /* ESG Stats Row */
+    .esg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .esg-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(140, 179, 137, 0.2);
+      padding: 30px 24px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .esg-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--g-primary, #8cb389);
+    }
+
+    .esg-card.purple::before {
+      background: var(--g-dark, #1a2f18);
+    }
+
+    .esg-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(140, 179, 137, 0.4);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    }
+
+    .esg-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted, #666);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .esg-number {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--g-dark, #1a2f18);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .esg-number span {
+      font-size: 1rem;
+      color: var(--muted, #666);
+      font-weight: 500;
+    }
+
+    .esg-icon {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 3rem;
+      color: rgba(140, 179, 137, 0.15);
+      transition: all 0.3s ease;
+    }
+
+    .esg-card:hover .esg-icon {
+      color: rgba(140, 179, 137, 0.25);
+      transform: scale(1.1);
+    }
+
+    /* Layout Workspace Grid */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 968px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(140, 179, 137, 0.2);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .panel-header h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--g-dark, #1a2f18);
+    }
+
+    /* Custom CSS Table */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .admin-table th {
+      color: var(--muted, #666);
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .admin-table td {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+      color: #333;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .admin-table tr:hover td {
+      background: rgba(140, 179, 137, 0.05);
+    }
+
+    .badge-status {
+      padding: 4px 10px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-status.scanned {
+      background: rgba(140, 179, 137, 0.15);
+      color: #2d4a2a;
+    }
+
+    .badge-status.sold {
+      background: rgba(26, 47, 24, 0.1);
+      color: var(--g-dark, #1a2f18);
+    }
+
+    .badge-status.recycled {
+      background: rgba(140, 179, 137, 0.25);
+      color: var(--g-dark, #1a2f18);
+    }
+
+    /* PDF Report Overlay Styling (Activated when printing) */
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+
+      .navbar,
+      .btn-report,
+      #splash-screen,
+      .chart-card-hide-print {
+        display: none !important;
+      }
+
+      .admin-container {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .esg-card {
+        border: 1px solid #ddd !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+
+      .esg-number,
+      .esg-number span,
+      .panel-header h2,
+      .admin-table td {
+        color: #000 !important;
+      }
+
+      .glass-panel {
+        background: #fff !important;
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+      }
+
+      .print-header {
+        display: block !important;
+        text-align: center;
+        margin-bottom: 40px;
+        border-bottom: 3px double #333;
+        padding-bottom: 20px;
+      }
+    }
+
+    .print-header {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-logo">
+      <div class="logo-icon-large">♻️</div>
+      <h1>e-loop</h1>
+    </div>
+    <div class="splash-loader"></div>
+  </div>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+
+  <!-- Page Wrapper -->
+  <div id="admin-page" class="page active">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+        <div class="logo-icon">♻️</div>
+        e-loop
+      </div>
+      <div class="nav-links">
+        <a href="index.html" data-t="home">Home</a>
+        <a href="ai-scanner.html" data-t="aiScanner">AI Scanner</a>
+        <a href="sell-device.html" data-t="sell">Sell Device</a>
+        <a href="user-profile.html" data-t="profile">My Profile</a>
+        <a href="device-tracking.html" data-t="trackDevice">Track Device</a>
+        <a href="rewards.html">Eco Rewards</a>
+        <a href="recycling-center.html" data-t="recycling">Recycling center</a>
+        <a href="admin-dashboard.html" style="color: var(--g-primary); font-weight: 700;">Admin ESG</a>
+      </div>
+      <div class="nav-actions">
+        <div class="user-auth-wrapper">
+          <button class="btn-nav-cta" onclick="window.location.href='auth.html'">Login</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Official PDF Header (Hidden in UI, displayed in printed PDF) -->
+    <div class="print-header">
+      <h2 style="font-size: 1.8rem; font-weight: 800; color: #111;">E-LOOP ESG REPORT</h2>
+      <p style="font-size: 0.95rem; color: #555;">National Digital Electronic Waste Management Authority</p>
+      <p style="font-size: 0.85rem; color: #777; margin-top: 5px;">Report Generated: <span id="print-date">...</span> •
+        Region: Cairo Central Area</p>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="admin-container">
+
+      <div class="admin-header-row">
+        <div class="admin-title">
+          <h1>ESG & Environmental Impact</h1>
+          <p style="color: #94a3b8; margin-top: 5px;">Real-time carbon offset accounting and device circular trade
+            statistics.</p>
+        </div>
+        <button class="btn-report" onclick="exportPDFReport()">
+          <i class="fas fa-file-pdf"></i> Export ESG Dashboard
+        </button>
+      </div>
+
+      <!-- ESG Performance Dashboard Cards -->
+      <div class="esg-grid">
+        <div class="esg-card">
+          <div class="esg-label">Total E-Waste Recycled</div>
+          <div class="esg-number"><span id="stat-weight">---</span> <span>KG</span></div>
+          <i class="fas fa-dumpster esg-icon"></i>
+        </div>
+        <div class="esg-card purple">
+          <div class="esg-label">Carbon Offset (CO2 Saved)</div>
+          <div class="esg-number"><span id="stat-co2">---</span> <span>KG</span></div>
+          <i class="fas fa-cloud esg-icon"></i>
+        </div>
+        <div class="esg-card">
+          <div class="esg-label">Total Devices Handled</div>
+          <div class="esg-number" id="stat-devices">---</div>
+          <i class="fas fa-mobile-alt esg-icon"></i>
+        </div>
+        <div class="esg-card purple">
+          <div class="esg-label">Recyclable Parts Recovered</div>
+          <div class="esg-number"><span id="stat-parts">86.4</span> <span>%</span></div>
+          <i class="fas fa-recycle esg-icon"></i>
+        </div>
+      </div>
+
+      <!-- Charts & Audit Logs -->
+      <div class="admin-grid">
+        <!-- Live Audit Log -->
+        <div class="glass-panel">
+          <div class="panel-header">
+            <h2>E-Waste Active Transactions</h2>
+            <span style="font-size: 0.8rem; color: #10b981; font-weight: 600;"><i class="fas fa-circle"
+                style="animation: pulse 2s infinite;"></i> LIVE AUDITING</span>
+          </div>
+
+          <div class="table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Device / Brand</th>
+                  <th>Category</th>
+                  <th>AI Est. Value</th>
+                  <th>Impact Weight</th>
+                  <th>Audit Status</th>
+                </tr>
+              </thead>
+              <tbody id="transaction-log-body">
+                <!-- Dynamically generated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- E-Waste Categories Distribution Chart -->
+        <div class="glass-panel chart-card-hide-print"
+          style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="panel-header">
+            <h2>Category Ratios</h2>
+          </div>
+          <div style="width: 100%; height: 260px; position: relative;">
+            <canvas id="categoryChart"></canvas>
+          </div>
+          <p style="font-size: 0.8rem; color: #666; margin-top: 15px; line-height: 1.4;"><i class="fas fa-info-circle"
+              style="color: var(--g-primary, #8cb389);"></i> Smartphones and Laptops represent over 78% of local
+            Egyptian electronic e-waste streams.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="notification-toast"></div>
+
+  <!-- Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-loader.js"></script>
+  <script src="js/db-service.js"></script>
+  <script src="shared.js"></script>
+  <script src="shared-nav.js"></script>
+
+  <script>
+    // Standard E-loop splash script
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => { splash.remove(); }, 600);
+        }
+      }, 1000);
+    });
+
+    let chartInstance = null;
+
+    // Load active logs and weights
+    async function loadAdminData() {
+      setTimeout(async () => {
+        const devices = await window.dbService.getAllDevices();
+
+        // Fetch manual orders from Firestore as well to display them in the Admin dashboard!
+        let orders = [];
+        if (window.firebaseFirestore && window.firebaseFirestore.db) {
+          try {
+            const db = window.firebaseFirestore.db;
+            const col = window.firebaseFirestore.collection(db, "orders");
+            const firestorePromise = window.firebaseFirestore.getDocs(col);
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 1000));
+            const querySnapshot = await Promise.race([firestorePromise, timeoutPromise]);
+            querySnapshot.forEach(doc => {
+              orders.push(doc.data());
+            });
+          } catch (e) {
+            console.warn("Failed to fetch orders from Firestore, checking localStorage:", e);
+          }
+        }
+        if (orders.length === 0) {
+          orders = JSON.parse(localStorage.getItem('eloop_orders') || '[]');
+        }
+
+        // Merge both lists into a unified transaction log
+        let allDevices = [];
+
+        // Add scanned devices
+        devices.forEach(d => {
+          allDevices.push({
+            id: d.id || 'scan_' + Date.now(),
+            brand: d.brand || 'Unknown',
+            model: d.model || 'Device',
+            category: d.category || 'Smartphone',
+            price: d.price || 0,
+            status: d.status || 'Scanned',
+            type: 'Scan',
+            date: d.listedDate || new Date().toISOString().split('T')[0]
+          });
+        });
+
+        // Add sell orders
+        orders.forEach(o => {
+          let parsedPrice = 0;
+          if (o.value) {
+            parsedPrice = parseFloat(o.value.replace(/[^0-9.]/g, '')) || 0;
+          } else {
+            parsedPrice = parseFloat(o.estimatedPrice) || 0;
+          }
+
+          allDevices.push({
+            id: o.id || 'order_' + Date.now(),
+            brand: o.brand || '',
+            model: o.model || 'Device',
+            category: o.deviceType || 'Smartphone',
+            price: parsedPrice,
+            status: o.status || 'Processing',
+            type: 'Order',
+            date: o.date || new Date().toISOString().split('T')[0]
+          });
+        });
+
+        // Setup mock transactions if none exist at all in database or localStorage
+        if (allDevices.length === 0) {
+          allDevices = [
+            { id: "scan_1", brand: "Apple", model: "iPhone 12", category: "Smartphone", price: 3500, status: "Recycled", date: "2026-05-10" },
+            { id: "scan_2", brand: "HP", model: "EliteBook 840", category: "Laptop", price: 8000, status: "Sold", date: "2026-05-14" },
+            { id: "scan_3", brand: "Sony", model: "WH-1000XM4", category: "Headphone", price: 1800, status: "Scanned", date: "2026-05-16" },
+            { id: "scan_4", brand: "Samsung", model: "Watch Active 2", category: "Smartwatch", price: 1200, status: "Recycled", date: "2026-05-17" }
+          ];
+          localStorage.setItem('e_loop_local_scans', JSON.stringify(allDevices));
+        }
+
+        // Calculate statistics
+        const deviceCount = allDevices.length;
+
+        // Environmental multipliers (Weights in KG)
+        let totalWeight = 0;
+        let smartphoneCount = 0;
+        let laptopCount = 0;
+        let headphoneCount = 0;
+        let smartwatchCount = 0;
+
+        allDevices.forEach(d => {
+          let cat = (d.category || 'Smartphone').toLowerCase();
+          let w = 0.18; // Default smartphone
+
+          if (cat.includes('laptop')) { w = 2.1; laptopCount++; }
+          else if (cat.includes('smart') && cat.includes('phone') || cat === 'smartphone') { w = 0.18; smartphoneCount++; }
+          else if (cat.includes('headphone') || cat === 'headphones') { w = 0.25; headphoneCount++; }
+          else if (cat.includes('watch') || cat === 'smartwatch') { w = 0.08; smartwatchCount++; }
+          else { smartphoneCount++; } // fallback
+          totalWeight += w;
+        });
+
+        // Carbon Offset Formula: Recycled E-waste weight * 14.2 KG of CO2 footprint saved per KG of e-waste recycling
+        const totalCO2 = totalWeight * 14.2;
+
+        // Render counters
+        document.getElementById('stat-devices').textContent = deviceCount;
+        document.getElementById('stat-weight').textContent = totalWeight.toFixed(2);
+        document.getElementById('stat-co2').textContent = totalCO2.toFixed(1);
+
+        // Render Table Rows
+        const tbody = document.getElementById('transaction-log-body');
+        tbody.innerHTML = '';
+        allDevices.forEach(d => {
+          let cat = (d.category || 'Smartphone').toLowerCase();
+          let devWeight = 0.18;
+          let iconClass = 'fa-mobile-alt'; // default
+
+          if (cat.includes('laptop')) {
+            devWeight = 2.10;
+            iconClass = 'fa-laptop';
+          } else if (cat.includes('headphone') || cat === 'headphones') {
+            devWeight = 0.25;
+            iconClass = 'fa-headphones';
+          } else if (cat.includes('watch') || cat === 'smartwatch') {
+            devWeight = 0.08;
+            iconClass = 'fa-clock';
+          }
+
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td style="font-weight:600;"><i class="fas ${iconClass}" style="margin-right:10px; color:var(--g-primary, #8cb389);"></i>${d.brand} ${d.model}</td>
+            <td style="text-transform: capitalize;">${d.category}</td>
+            <td style="color:#10b981; font-weight:700;">EGP ${d.price.toLocaleString()}</td>
+            <td>${devWeight.toFixed(2)} KG</td>
+            <td><span class="badge-status ${d.status.toLowerCase()}">${d.status}</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        // Render Chart.js Donut
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+
+        chartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Smartphone', 'Laptop', 'Headphone', 'Smartwatch'],
+            datasets: [{
+              data: [smartphoneCount || 2, laptopCount || 1, headphoneCount || 1, smartwatchCount || 1],
+              backgroundColor: ['#8cb389', '#1a2f18', '#c2d6c0', '#e8ede7'],
+              borderColor: '#ffffff',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { color: '#666', font: { family: 'Outfit' } }
+              }
+            }
+          }
+        });
+
+      }, 800);
+    }
+
+    window.addEventListener('load', loadAdminData);
+
+    // Export PDF Report function using native browser printing stylesheets configured above
+    function exportPDFReport() {
+      document.getElementById('print-date').textContent = new Date().toLocaleString();
+      showToast("Preparing official Environmental ESG Impact Report...", "success");
+
+      setTimeout(() => {
+        window.print();
+      }, 500);
+    }
+
+    function showToast(msg, type = "success") {
+      const toast = document.getElementById('notification-toast');
+      if (toast) {
+        toast.textContent = msg;
+        toast.className = `active ${type}`;
+        setTimeout(() => { toast.classList.remove('active'); }, 3000);
+      }
+    }
+  </script>
+</body>
+
+</html>

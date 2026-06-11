@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — Eco Rewards Store</title>
+  <meta name="description" content="E-Loop Eco Rewards Store. Swap your electronic recycling points for premium eco vouchers.">
+  
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+    /* Premium Glassmorphic Rewards Styling */
+    .rewards-hero {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(139, 92, 246, 0.05) 100%);
+      padding: 80px 5% 60px;
+      text-align: center;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    
+    .rewards-hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 15px;
+      background: linear-gradient(to right, #ffffff, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .points-balance-card {
+      background: rgba(15, 20, 32, 0.5);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 20px;
+      padding: 24px 40px;
+      max-width: 450px;
+      margin: 30px auto 0;
+      box-shadow: 0 15px 40px rgba(16, 185, 129, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+    
+    .points-balance-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 50px rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    
+    .points-info h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      margin-bottom: 5px;
+    }
+    
+    .points-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #10b981;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .points-icon-gold {
+      color: #fbbf24;
+      animation: spin 6s linear infinite;
+    }
+    
+    .rewards-section {
+      padding: 60px 5%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+    
+    .reward-card-glass {
+      background: rgba(15, 20, 32, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+    
+    .reward-card-glass:hover {
+      transform: translateY(-5px);
+      border-color: rgba(139, 92, 246, 0.2);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+    }
+    
+    .reward-image-box {
+      height: 180px;
+      position: relative;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    
+    .reward-image-box i {
+      font-size: 4.5rem;
+      background: linear-gradient(135deg, #10b981, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: all 0.4s ease;
+    }
+    
+    .reward-card-glass:hover .reward-image-box i {
+      transform: scale(1.1) rotate(5deg);
+    }
+    
+    .reward-price-tag {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(16, 185, 129, 0.9);
+      color: #000;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 30px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .reward-details {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+    
+    .reward-details h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f4f4f7;
+      margin-bottom: 10px;
+    }
+    
+    .reward-details p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+    
+    .btn-redeem {
+      width: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      color: #000;
+      border: none;
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-redeem:hover {
+      background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+      transform: translateY(-1px);
+    }
+    
+    /* Redeem Modal */
+    .redeem-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(6, 7, 10, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+    
+    .redeem-modal.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    .modal-content-glass {
+      background: rgba(15, 20, 32, 0.9);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      width: 90%;
+      max-width: 460px;
+      border-radius: 24px;
+      padding: 40px;
+      text-align: center;
+      transform: scale(0.9);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+    
+    .redeem-modal.active .modal-content-glass {
+      transform: scale(1);
+    }
+    
+    .modal-icon-success {
+      font-size: 4rem;
+      color: #10b981;
+      margin-bottom: 20px;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+    
+    .modal-code-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(16, 185, 129, 0.5);
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-family: monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #10b981;
+      margin: 20px 0;
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .modal-code-box:hover::after {
+      content: 'Click to copy';
+      position: absolute;
+      bottom: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    
+    .btn-modal-close {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 15px;
+    }
+    
+    .btn-modal-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-logo">
+      <div class="logo-icon-large">♻️</div>
+      <h1>e-loop</h1>
+    </div>
+    <div class="splash-loader"></div>
+  </div>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+
+  <!-- Page Wrapper -->
+  <div id="rewards-page" class="page active">
+    
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+        <div class="logo-icon">♻️</div>
+        e-loop
+      </div>
+      <div class="nav-links">
+        <a href="index.html" data-t="home">Home</a>
+        <a href="ai-scanner.html" data-t="aiScanner">AI Scanner</a>
+        <a href="sell-device.html" data-t="sell">Sell Device</a>
+        <a href="user-profile.html" data-t="profile">My Profile</a>
+        <a href="device-tracking.html" data-t="trackDevice">Track Device</a>
+        <a href="rewards.html" style="color: var(--g-primary); font-weight: 700;">Eco Rewards</a>
+        <a href="recycling-center.html" data-t="recycling">Recycling center</a>
+        <a href="company-registration.html" data-t="forBusiness">For Business</a>
+      </div>
+      <div class="nav-actions">
+        <div class="user-auth-wrapper">
+          <button class="btn-nav-cta" onclick="window.location.href='auth.html'">Login / Sign Up</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero / Points Balance -->
+    <div class="rewards-hero">
+      <div class="hero-badge">Eco-Friendly Exchange Shop</div>
+      <h1>E-Loop Rewards Store</h1>
+      <p>Save electronics, collect coins, and swap them for valuable eco-vouchers from green partners!</p>
+      
+      <!-- Points Tracker Card -->
+      <div class="points-balance-card">
+        <div class="points-info" style="text-align: left;">
+          <h3>My Active Balance</h3>
+          <div class="points-value">
+            <i class="fas fa-coins points-icon-gold"></i>
+            <span id="active-points-display">---</span>
+            <span style="font-size: 1rem; color: #94a3b8; font-weight: 400; margin-left: 5px;">points</span>
+          </div>
+        </div>
+        <i class="fas fa-wallet" style="font-size: 2.2rem; color: rgba(255,255,255,0.15);"></i>
+      </div>
+    </div>
+
+    <!-- Store Section -->
+    <div class="rewards-section">
+      <h2 style="text-align: center; font-size: 2rem; font-weight: 700;">Select Your Eco Reward</h2>
+      <p style="text-align: center; color: #94a3b8; max-width: 600px; margin: 10px auto 0;">All vouchers are dynamic and generated on-demand. Simply present the generated promo code to our green retail partners.</p>
+      
+      <div class="rewards-grid">
+        <!-- Voucher 1 -->
+        <div class="reward-card-glass">
+          <div class="reward-image-box">
+            <i class="fas fa-shopping-cart"></i>
+            <div class="reward-price-tag">250 pts</div>
+          </div>
+          <div class="reward-details">
+            <h3>Jumia Green Discount Voucher</h3>
+            <p>Get a 100 EGP discount voucher on Jumia's eco-conscious product line, including solar chargers and organic commodities.</p>
+            <button class="btn-redeem" onclick="triggerRedeem('Jumia Green 100 EGP Voucher', 250)">
+              <i class="fas fa-gift"></i> Redeem Voucher
+            </button>
+          </div>
+        </div>
+
+        <!-- Voucher 2 -->
+        <div class="reward-card-glass">
+          <div class="reward-image-box">
+            <i class="fas fa-tree"></i>
+            <div class="reward-price-tag">500 pts</div>
+          </div>
+          <div class="reward-details">
+            <h3>Plant A Tree in Egypt Certificate</h3>
+            <p>Partner with the national green initiative. Spend 500 points to sponsor planting an olive or fruit tree in the Nile Valley.</p>
+            <button class="btn-redeem" onclick="triggerRedeem('Nile Tree Sponsoring Certificate', 500)">
+              <i class="fas fa-leaf"></i> Sponsor Tree
+            </button>
+          </div>
+        </div>
+
+        <!-- Voucher 3 -->
+        <div class="reward-card-glass">
+          <div class="reward-image-box">
+            <i class="fas fa-bolt"></i>
+            <div class="reward-price-tag">750 pts</div>
+          </div>
+          <div class="reward-details">
+            <h3>Talabat Free Green Delivery</h3>
+            <p>Enjoy free carbon-neutral deliveries (utilizing electrical scooters) on Talabat for 5 consecutive food/grocery orders.</p>
+            <button class="btn-redeem" onclick="triggerRedeem('Talabat 5x Free Green Delivery', 750)">
+              <i class="fas fa-motorcycle"></i> Redeem Delivery
+            </button>
+          </div>
+        </div>
+
+        <!-- Voucher 4 -->
+        <div class="reward-card-glass">
+          <div class="reward-image-box">
+            <i class="fas fa-coffee"></i>
+            <div class="reward-price-tag">150 pts</div>
+          </div>
+          <div class="reward-details">
+            <h3>Costa Coffee Refillable Mug Promo</h3>
+            <p>Present this voucher at any Costa branch in Egypt to claim a free sustainable eco-mug and 20% discount on refills.</p>
+            <button class="btn-redeem" onclick="triggerRedeem('Costa Coffee Sustainable Mug', 150)">
+              <i class="fas fa-mug-hot"></i> Get Coffee Promo
+            </button>
+          </div>
+        </div>
+
+        <!-- Voucher 5 -->
+        <div class="reward-card-glass">
+          <div class="reward-image-box">
+            <i class="fas fa-mobile-alt"></i>
+            <div class="reward-price-tag">1000 pts</div>
+          </div>
+          <div class="reward-details">
+            <h3>Orange/Vodafone Eco-SIM Voucher</h3>
+            <p>Exchange 1000 points to receive a new recycled plastic Eco-SIM card preloaded with 10 GB of high-speed mobile internet.</p>
+            <button class="btn-redeem" onclick="triggerRedeem('Orange/Vodafone Eco-SIM + 10GB', 1000)">
+              <i class="fas fa-wifi"></i> Claim Internet Pack
+            </button>
+          </div>
+        </div>
+
+        <!-- Voucher 6 -->
+        <div class="reward-card-glass">
+          <div class="reward-image-box">
+            <i class="fas fa-bicycle"></i>
+            <div class="reward-price-tag">1200 pts</div>
+          </div>
+          <div class="reward-details">
+            <h3>Egypt Bicycles Co. Day Pass</h3>
+            <p>Swap 1200 points for a free all-day premium electrical bicycle rental pass to wander and commute cleanly in Zamalek or Maadi.</p>
+            <button class="btn-redeem" onclick="triggerRedeem('Egypt Bicycles 1-Day Pass', 1200)">
+              <i class="fas fa-key"></i> Claim Rental Pass
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footers -->
+    <footer class="footer" id="main-footer"></footer>
+
+  </div>
+
+  <!-- Success Redemption Modal -->
+  <div class="redeem-modal" id="success-modal">
+    <div class="modal-content-glass">
+      <i class="fas fa-check-circle modal-icon-success"></i>
+      <h2 style="font-weight: 800; font-size: 1.8rem; margin-bottom: 10px;">Redemption Complete!</h2>
+      <p style="color: #94a3b8; font-size: 0.95rem;">You successfully redeemed <strong id="modal-reward-name" style="color: #fff;">...</strong>. Copy your exclusive partner coupon code:</p>
+      
+      <div class="modal-code-box" id="modal-promo-code" onclick="copyCodeToClipboard()">
+        CODESYNC
+      </div>
+      
+      <p style="font-size: 0.8rem; color: #10b981;"><i class="fas fa-info-circle"></i> Vouchers are active and saved inside your profile.</p>
+      <button class="btn-modal-close" onclick="closeRedeemModal()">Close & Back</button>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="notification-toast"></div>
+
+  <!-- Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-loader.js"></script>
+  <script src="js/db-service.js"></script>
+  <script src="shared.js"></script>
+  <script src="shared-nav.js"></script>
+  <script src="js/footer-unified.js"></script>
+  
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    // Standard E-loop splash script
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => { splash.remove(); }, 600);
+        }
+      }, 1200);
+    });
+
+    let currentPoints = 0;
+    let loggedInUserId = null;
+
+    // Load active points on start
+    async function loadUserPoints() {
+      // Wait briefly to allow dbService and Firebase to hook up
+      setTimeout(async () => {
+        const user = window.dbService.getCurrentUser();
+        if (user) {
+          loggedInUserId = user.uid || user.userId;
+          currentPoints = await window.dbService.getUserPoints(loggedInUserId);
+          document.getElementById('active-points-display').textContent = currentPoints;
+        } else {
+          // If not logged in, show demo guest points
+          currentPoints = 300;
+          document.getElementById('active-points-display').textContent = currentPoints;
+          showToast("Running in DEMO guest mode (300 Free Points). Login for real points!", "info");
+        }
+      }, 800);
+    }
+
+    window.addEventListener('load', loadUserPoints);
+
+    // Dynamic Redeem Flow
+    async function triggerRedeem(title, cost) {
+      if (currentPoints < cost) {
+        showToast(`Need ${cost - currentPoints} more points to redeem this voucher!`, "error");
+        return;
+      }
+
+      const user = window.dbService.getCurrentUser();
+      const userId = user ? (user.uid || user.userId) : "demo_user";
+      
+      showToast("Processing eco-redemption...", "info");
+      
+      const result = await window.dbService.redeemReward(userId, {
+        title: title,
+        points: cost
+      });
+
+      if (result.success) {
+        // Explode Confetti
+        confetti({
+          particleCount: 150,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#10b981', '#8b5cf6', '#ffffff']
+        });
+
+        currentPoints = result.pointsRemaining;
+        document.getElementById('active-points-display').textContent = currentPoints;
+
+        // Show Success Modal
+        document.getElementById('modal-reward-name').textContent = title;
+        document.getElementById('modal-promo-code').textContent = result.promoCode;
+        document.getElementById('success-modal').classList.add('active');
+      } else {
+        showToast(result.message, "error");
+      }
+    }
+
+    function closeRedeemModal() {
+      document.getElementById('success-modal').classList.remove('active');
+    }
+
+    function copyCodeToClipboard() {
+      const code = document.getElementById('modal-promo-code').textContent.trim();
+      navigator.clipboard.writeText(code).then(() => {
+        showToast("Promo code copied successfully!", "success");
+      });
+    }
+
+    function showToast(msg, type = "success") {
+      const toast = document.getElementById('notification-toast');
+      if (toast) {
+        toast.textContent = msg;
+        toast.className = `active ${type}`;
+        setTimeout(() => { toast.classList.remove('active'); }, 3000);
+      }
+    }
+  </script>
+</body>
+</html>

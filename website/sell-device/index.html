@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — Sell Device</title>
+
+  <!-- SEO & Social Media -->
+  <meta name="description"
+    content="E-Loop: Get an instant AI-powered price for your old devices.">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../shared/shared.css">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Google Translate Widget -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,ar,fr,es,de,it,pt,ru,zh-CN,ja,ko',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <div id="sell-device" class="page active" style="min-height: 100vh; background: var(--bg);">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="nav-logo">
+        <div class="logo-icon">♻️</div>
+        e-loop
+      </div>
+      <div class="nav-links">
+        <a href="../landing/index.html" data-t="home">Home</a>
+        <a href="#" style="font-weight:700; color:var(--g-dark);" data-t="sell">Sell Device</a>
+        <a href="../profile/index.html" data-t="profile">My Profile</a>
+        <a href="../recycling/index.html" data-t="recycling">Recycling center</a>
+        <a href="../about/index.html" data-t="about">About & Contact</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-lang" onclick="toggleLanguage()"><i class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+        <button class="btn-ghost" onclick="window.location.href='../auth/index.html'" data-t="signin">Sign In</button>
+        <button class="btn-nav-cta" data-t="getStarted">Get Started Free →</button>
+      </div>
+    </nav>
+
+    <div class="sell-wizard" style="flex: 1; padding: 40px 20px; width: 100%;">
+      <!-- PROGRESS WIZARD -->
+      <div class="wizard-header">
+        <div class="progress-rail">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="wizard-steps">
+          <div class="w-step active">
+            <div class="w-icon">1</div>
+            <div class="w-label" data-t="step1">Scan Device</div>
+          </div>
+          <div class="w-step">
+            <div class="w-icon">2</div>
+            <div class="w-label" data-t="step2">Device Details</div>
+          </div>
+          <div class="w-step">
+            <div class="w-icon">3</div>
+            <div class="w-label" data-t="step3">Price Estimation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WIZARD CONTENT BOX -->
+      <div class="wizard-content">
+
+        <!-- STEP 1: SCAN -->
+        <div id="sell-step-1" class="wizard-view active">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <h2 class="ws-title" data-t="sellYourDevice"><span style="color:var(--g-primary);">Sell</span> Your Device</h2>
+              <p class="ws-sub" data-t="sellYourDeviceSub">Scan your device or enter details to get instant price estimate</p>
+            </div>
+            <img src="../recycle_phone_leaves.png" class="float-anim"
+              style="height:170px; object-fit:contain; margin-top:-40px; margin-right: 20px;" onerror="this.style.display='none'">
+          </div>
+
+          <div style="margin-top:20px;">
+            <h4 style="font-weight:800; font-size:1.1rem; margin-bottom:12px;">Scan Your Device Automatically</h4>
+            <p style="font-size:0.85rem; color:var(--muted); margin-bottom:15px;">Use your camera to scan the barcode or
+              IMEI</p>
+
+            <div class="scan-area-wrap">
+              <div style="flex:2;">
+                <div class="scan-cam" id="wizardScannerArea" onclick="startWizardScan()">
+                  <div class="scan-laser"></div>
+                  <div class="scanning-overlay">
+                    <div style="font-size:2rem; margin-bottom:10px; animation: pulse 1.5s infinite;">🤖</div>
+                    <p style="font-size:0.9rem; letter-spacing:1px; color:#1a2f18;">Analyzing Model...</p>
+                  </div>
+
+                  <div
+                    style="border:2px dashed rgba(26,47,24,0.3); border-radius:8px; width:65%; height:90px; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none;">
+                  </div>
+                  <p style="position:absolute; bottom:20px; font-size:0.8rem; color:var(--muted); font-weight:600;">
+                    Align barcode/IMEI inside frame or tap to scan</p>
+                </div>
+                <button class="btn-cta-accent btn-wizard-green"
+                  style="width:100%; margin-top:15px; padding:12px; font-size:1rem;" onclick="startWizardScan()">📷 Scan
+                  Device</button>
+              </div>
+
+              <div
+                style="display:flex; flex-direction:column; justify-content:center; align-items:center; opacity:0.6; font-weight:800; font-size:0.8rem;">
+                OR</div>
+
+              <div style="flex:1;">
+                <div class="manual-box" onclick="nextSellStep(2)">
+                  <span style="font-size:1.5rem; margin-bottom:8px;">📝</span>
+                  Enter Details Manually
+                </div>
+
+                <!-- DETECTED RESULT -->
+                <div class="res-detected" id="w-detected">
+                  <div class="rd-head"><span
+                      style="background:#16a34a; color:white; padding:2px 4px; border-radius:10px; font-size:0.6rem;">✔️</span>
+                    Device Detected!</div>
+                  <div style="display:flex; gap:10px; align-items:center; margin-bottom:15px;">
+                    <div style="font-size:2.2rem; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.1));">📱</div>
+                    <div>
+                      <div style="font-weight:800; font-size:0.95rem; color:var(--g-dark);">iPhone 11</div>
+                      <div style="font-size:0.75rem; color:var(--muted);">Apple</div>
+                    </div>
+                  </div>
+                  <div
+                    style="font-size:0.8rem; border-top:1px solid var(--border); padding-top:12px; color:var(--muted);">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span
+                        style="color:var(--g-primary);">★</span> <span>Device Type</span> <b
+                        style="color:var(--g-dark);">Mobile</b></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span
+                        style="color:var(--g-primary);">★</span> <span>Model</span> <b
+                        style="color:var(--g-dark);">iPhone 11</b></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span
+                        style="color:var(--g-primary);">★</span> <span>Brand</span> <b
+                        style="color:var(--g-dark);">Apple</b></div>
+                    <div style="display:flex; justify-content:space-between;"><span
+                        style="color:var(--g-primary);">★</span> <span>Storage</span> <b
+                        style="color:var(--g-dark);">128 GB</b></div>
+                  </div>
+                  <button class="btn-cta-accent btn-wizard-green"
+                    style="width:100%; margin-top:20px; padding:10px; font-size:0.9rem;"
+                    onclick="nextSellStep(2)" data-t="continue">Continue ➔</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: DETAILS -->
+        <div id="sell-step-2" class="wizard-view">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <h2 class="ws-title"><span style="font-size: 1.2rem; color:var(--muted); font-weight:600;" data-t="detailsTitle">Your Device
+                  Details</span><br><span data-t="fillInfo">Fill in the information.</span></h2>
+            </div>
+            <img src="../recycle_phone_leaves.png" class="float-anim"
+              style="height:140px; object-fit:contain; margin-top:-30px; opacity:0.9; margin-right: 20px;" onerror="this.style.display='none'">
+          </div>
+
+          <div style="max-width: 600px;">
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 20px;">
+              <div class="form-group">
+                <label data-t="deviceType">Device Type</label>
+                <select id="w-type" style="background:var(--bg);">
+                  <option>📱 Mobile</option>
+                  <option>💻 Laptop</option>
+                  <option>📱 Tablet</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-t="brand">Brand</label>
+                <select id="w-brand" style="background:var(--bg);">
+                  <option>🍎 Apple</option>
+                  <option>🔵 Samsung</option>
+                  <option>💠 Huawei</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Model</label>
+              <input type="text" id="w-model" value="iPhone 11" style="background:var(--bg);">
+            </div>
+
+            <div style="margin:25px 0 15px;">
+              <label
+                style="font-size:0.8rem; font-weight:700; color:var(--muted); margin-bottom:10px; display:block;">Device
+                Condition</label>
+              <div class="radio-cards">
+                <div class="r-card active" onclick="selectCondition(this)">
+                  <div class="r-card-title">Excellent</div>
+                  <div class="r-card-sub">Like new</div>
+                </div>
+                <div class="r-card" onclick="selectCondition(this)">
+                  <div class="r-card-title">Good</div>
+                  <div class="r-card-sub">Minor wear</div>
+                </div>
+                <div class="r-card" onclick="selectCondition(this)">
+                  <div class="r-card-title">Fair</div>
+                  <div class="r-card-sub">Scratches</div>
+                </div>
+                <div class="r-card" onclick="selectCondition(this)">
+                  <div class="r-card-title">Broken</div>
+                  <div class="r-card-sub">Cracked</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="width: 50%;">
+              <label>Year of Purchase</label>
+              <select id="w-year" style="background:var(--bg);">
+                <option>2022</option>
+                <option>2021</option>
+                <option>2020</option>
+              </select>
+            </div>
+
+            <div style="margin:20px 0;">
+              <label
+                style="font-size:0.8rem; font-weight:700; color:var(--muted); margin-bottom:10px; display:block;" data-t="devImages">Device
+                Images</label>
+              <div style="display:flex; gap:15px; margin-bottom:10px;">
+                <div class="up-box" id="up-box-1" onclick="document.getElementById('file-1').click()" data-t="upFront">+ Upload Front
+                </div>
+                <div class="up-box" id="up-box-2" onclick="document.getElementById('file-2').click()" data-t="upBack">+ Upload Back
+                </div>
+                <div class="up-box" id="up-box-3" onclick="document.getElementById('file-3').click()" data-t="upAdd">+ Additional
+                  details</div>
+
+                <input type="file" id="file-1" hidden accept="image/*" onchange="previewImage(this, 'up-box-1')">
+                <input type="file" id="file-2" hidden accept="image/*" onchange="previewImage(this, 'up-box-2')">
+                <input type="file" id="file-3" hidden accept="image/*" onchange="previewImage(this, 'up-box-3')">
+              </div>
+              <p style="font-size:0.75rem; color:var(--muted);">Tip: Upload clear photos for a more accurate price
+                estimate.</p>
+            </div>
+
+            <div style="text-align:right;">
+              <button class="btn-cta-accent btn-wizard-green" style="padding:12px 30px; font-size:1rem;"
+                onclick="nextSellStep(3)">Submit Device</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: PRICE -->
+        <div id="sell-step-3" class="wizard-view">
+          <div class="price-est">
+            <svg class="success-svg" viewBox="0 0 52 52">
+              <circle class="success-circle" cx="26" cy="26" r="25" fill="none" />
+              <path class="success-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+            <div
+              style="display:inline-flex; align-items:center; gap:8px; padding:6px 14px; color:#166534; font-weight:800; font-size:1.1rem; border-radius:20px; margin-bottom:30px; margin-top:10px;" data-t="submitSuccess">
+              Your Device Details Submitted Successfully!
+            </div>
+
+            <h3
+              style="font-size:1.1rem; font-weight:800; color:var(--g-dark); padding-top:20px; border-top:1px solid var(--border);" data-t="estPrice">
+              Estimated Price</h3>
+            <div class="pe-val" id="animatedPrice">0 EGP</div>
+
+            <div class="pe-actions">
+              <button class="btn-cta-accent btn-wizard-green" style="border:none; padding:12px 24px;"
+                onclick="submitWizardOrder('Accept')">✔️ Accept Offer</button>
+              <button class="btn-ghost" style="padding:12px 24px; color:#16a34a; border-color:#16a34a; font-weight:800;"
+                onclick="submitWizardOrder('Recycle')">♻️ Send To Recycling</button>
+
+            </div>
+          </div>
+
+          <div
+            style="display:flex; align-items:center; justify-content:space-between; margin-top:40px; border-top:1px solid var(--border); padding-top:20px;">
+            <div style="max-width:400px;">
+              <h3 style="font-weight:900; font-size:1.5rem; margin-bottom:5px; color:var(--g-dark);">Smarter Way To
+                Manage <span style="color:#16a34a;">Your Devices</span></h3>
+              <p style="font-size:0.9rem; color:var(--muted);">Sell, recycle, and make an impact on the environment.</p>
+            </div>
+            <img src="../phone_coins_rewards.png" class="float-anim"
+              style="height:200px; filter:drop-shadow(0 15px 30px rgba(0,0,0,0.15)); margin-top:-30px;" onerror="this.style.display='none'">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-logo">
+            <div class="logo-icon" style="width:28px;height:28px;font-size:.9rem;">♻️</div> e-loop
+          </div>
+          <p class="footer-brand-desc">Egypt's first AI-powered e-waste management platform — connecting users with
+            certified recycling companies for a greener tomorrow.</p>
+          <div class="footer-social">
+            <div class="soc-btn">𝕏</div>
+            <div class="soc-btn">in</div>
+            <div class="soc-btn">f</div>
+            <div class="soc-btn">▶</div>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#">How It Works</a></li>
+            <li><a href="#">AI Pricing</a></li>
+            <li><a href="#">Drop-off Map</a></li>
+            <li><a href="#">Rewards</a></li>
+            <li><a href="#">Order Tracking</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About E-Loop</a></li>
+            <li><a href="#">Our Partners</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press & Media</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 E-Loop</p>
+        <div id="google_translate_element"></div>
+        <p>Made with 💚 for a greener Egypt</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SUBSCRIPTION MODAL FOR SELL DEVICE -->
+  <div id="subscriptionModal" class="subscription-modal">
+    <div class="subscription-modal-content">
+      <button class="modal-close-btn" onclick="closeSubscriptionModal()">&times;</button>
+      
+      <div class="modal-header">
+        <div style="font-size: 3rem; margin-bottom: 15px;">&#127919;</div>
+        <h2>Device Scanned Successfully!</h2>
+        <p style="color: var(--muted); margin-top: 10px;">Great news! Your device has been detected. Choose your subscription plan to complete your recycling request.</p>
+      </div>
+
+      <div class="modal-body">
+        <div class="pricing-plans">
+          <div class="pricing-card monthly">
+            <div class="plan-header">
+              <h3>Monthly Plan</h3>
+              <div class="plan-price">
+                <span class="currency">EGP</span>
+                <span class="amount">99</span>
+                <span class="period">/month</span>
+              </div>
+            </div>
+            <ul class="plan-features">
+              <li>&#10004; Unlimited device scans</li>
+              <li>&#10004; Instant price estimates</li>
+              <li>&#10004; Free pickup service</li>
+              <li>&#10004; Eco-points rewards</li>
+              <li>&#10004; Priority support</li>
+            </ul>
+            <button class="btn-plan-select" onclick="selectPlan('monthly')">Select Monthly</button>
+          </div>
+
+          <div class="pricing-card yearly popular">
+            <div class="popular-badge">BEST VALUE</div>
+            <div class="plan-header">
+              <h3>Yearly Plan</h3>
+              <div class="plan-price">
+                <span class="currency">EGP</span>
+                <span class="amount">999</span>
+                <span class="period">/year</span>
+              </div>
+              <div class="savings">Save EGP 189!</div>
+            </div>
+            <ul class="plan-features">
+              <li>&#10004; Everything in Monthly</li>
+              <li>&#10004; 2 months free</li>
+              <li>&#10004; Express processing</li>
+              <li>&#10004; Higher device values</li>
+              <li>&#10004; VIP customer service</li>
+            </ul>
+            <button class="btn-plan-select btn-popular" onclick="selectPlan('yearly')">Select Yearly</button>
+          </div>
+        </div>
+
+        <div class="divider">OR</div>
+
+        <div class="existing-account">
+          <div class="option-icon">&#128273;</div>
+          <h3>Already have an account?</h3>
+          <p>Sign in to use your existing subscription</p>
+          <button class="btn-secondary-modal" onclick="switchToSignIn()">Sign In</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <p style="font-size: 0.85rem; color: var(--muted); text-align: center;">
+          &#128221; Your device details are ready! Choose a plan to see your price estimate and complete the process.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/shared.js"></script>
+  <script>
+    // ── SELL WIZARD LOGIC ──
+    window.currentSellStep = 1;
+    
+    window.nextSellStep = function (step) {
+      document.querySelectorAll('.wizard-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('sell-step-' + step).classList.add('active');
+
+      const wSteps = document.querySelectorAll('.w-step');
+      wSteps.forEach((st, idx) => {
+        st.classList.remove('active', 'completed');
+        if (idx + 1 < step) st.classList.add('completed');
+        else if (idx + 1 === step) st.classList.add('active');
+      });
+
+      const fill = document.getElementById('progressFill');
+      if (step === 1) fill.style.width = '0%';
+      if (step === 2) fill.style.width = '50%';
+      if (step === 3) {
+        fill.style.width = '100%';
+        const priceEl = document.getElementById('animatedPrice');
+        if (priceEl) {
+          priceEl.innerText = '0 EGP';
+          const targetPrice = 2500;
+          let startPrice = 0;
+          const duration = 1200;
+          const interval = 30;
+          const stepValue = Math.max(1, Math.floor(targetPrice / (duration / interval)));
+          const timer = setInterval(() => {
+            startPrice += stepValue;
+            if (startPrice >= targetPrice) {
+              startPrice = targetPrice;
+              clearInterval(timer);
+            }
+            priceEl.innerText = startPrice.toLocaleString() + ' EGP';
+          }, interval);
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.startWizardScan = function () {
+      const scanner = document.getElementById('wizardScannerArea');
+      if (scanner.classList.contains('scanning')) return;
+
+      let video = document.getElementById('scanVideo');
+      if (!video) {
+        video = document.createElement('video');
+        video.id = 'scanVideo';
+        video.autoplay = true;
+        video.playsinline = true;
+        video.style.width = '100%';
+        video.style.height = '100%';
+        video.style.objectFit = 'cover';
+        video.style.position = 'absolute';
+        video.style.top = '0';
+        video.style.left = '0';
+        video.style.zIndex = '1';
+        scanner.appendChild(video);
+      }
+
+      scanner.classList.add('scanning');
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+          .then(stream => {
+            video.srcObject = stream;
+            setTimeout(() => {
+              scanner.classList.remove('scanning');
+              document.getElementById('w-detected').style.display = 'block';
+              stream.getTracks().forEach(track => track.stop());
+              setTimeout(() => {
+                checkSubscriptionBeforeSell();
+              }, 500);
+            }, 3500);
+          })
+          .catch(err => {
+            console.error("Camera Error:", err);
+            setTimeout(() => {
+              scanner.classList.remove('scanning');
+              document.getElementById('w-detected').style.display = 'block';
+              setTimeout(() => {
+                checkSubscriptionBeforeSell();
+              }, 500);
+            }, 2500);
+          });
+      }
+    }
+
+    window.checkSubscriptionBeforeSell = function () {
+      const modal = document.getElementById('subscriptionModal');
+      modal.classList.add('active');
+    }
+
+    window.closeSubscriptionModal = function () {
+      const modal = document.getElementById('subscriptionModal');
+      modal.classList.remove('active');
+    }
+
+    window.switchToSignUp = function () {
+      closeSubscriptionModal();
+      window.location.href = '../auth/index.html?view=signup';
+    }
+
+    window.switchToSignIn = function () {
+      closeSubscriptionModal();
+      window.location.href = '../auth/index.html?view=login';
+    }
+
+    window.selectPlan = function (planType) {
+      localStorage.setItem('selectedPlan', planType);
+      const planName = planType === 'monthly' ? 'Monthly Plan (EGP 99/month)' : 'Yearly Plan (EGP 999/year)';
+      showNotification(`Great choice! You selected the ${planName}. Redirecting to signup...`, 'success');
+      setTimeout(() => {
+        closeSubscriptionModal();
+        switchToSignUp();
+      }, 1500);
+    }
+
+    window.previewImage = function (input, boxId) {
+      const box = document.getElementById(boxId);
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          box.style.backgroundImage = `url(${e.target.result})`;
+          box.classList.add('has-img');
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    window.selectCondition = function (btn) {
+      document.querySelectorAll('.r-card').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    window.submitWizardOrder = function(type) {
+      showNotification(`Device submitted for ${type}. Thank you!`, 'success');
+      setTimeout(() => {
+        window.location.href = '../profile/index.html';
+      }, 2000);
+    }
+  </script>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+
+</html>

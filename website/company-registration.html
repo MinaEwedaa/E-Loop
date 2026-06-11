@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Your Company - E-Loop Business</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="js/translations.js"></script>
+  <script src="js/language.js"></script>
+  <script src="js/footer-unified.js"></script>
+  <link rel="stylesheet" href="style.css">
+
+  
+  <!-- Google Translate -->
+  
+  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
+  
+  <style>
+    /* Page specific overrides */
+    .hero {
+      padding: 140px 80px 80px;
+      background: linear-gradient(135deg, var(--g-dark) 0%, var(--g-mid) 50%, var(--g-primary) 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 140px 80px 80px;
+      background: linear-gradient(135deg, var(--g-dark) 0%, var(--g-mid) 50%, var(--g-primary) 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .hero-content {
+      max-width: 700px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.15);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+
+    .hero h1 em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.8);
+      max-width: 500px;
+    }
+
+    /* Progress Steps */
+    .progress-container {
+      background: var(--surface);
+      padding: 30px 80px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 73px;
+      z-index: 100;
+    }
+
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--g-pale);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+    }
+
+    .step.active .step-number {
+      background: var(--g-primary);
+      color: white;
+    }
+
+    .step.completed .step-number {
+      background: var(--accent);
+      color: var(--g-dark);
+    }
+
+    .step-info h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .step-info p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .step-connector {
+      flex: 1;
+      height: 2px;
+      background: var(--g-pale);
+      max-width: 60px;
+    }
+
+    .step-connector.completed {
+      background: var(--accent);
+    }
+
+    /* Form Container */
+    .form-container {
+      padding: 60px 80px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .form-section {
+      display: none;
+    }
+
+    .form-section.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--g-dark);
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .form-group label span {
+      color: #e74c3c;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 14px 18px;
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      font-size: 0.95rem;
+      transition: all 0.3s;
+      background: var(--surface);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--g-primary);
+      box-shadow: 0 0 0 4px rgba(140, 179, 137, 0.1);
+    }
+
+    .form-group input::placeholder {
+      color: var(--muted);
+    }
+
+    /* Device Types Selection */
+    .device-types {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .device-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .device-card:hover {
+      border-color: var(--g-primary);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .device-card.selected {
+      border-color: var(--g-primary);
+      background: var(--g-pale);
+    }
+
+    .device-card i {
+      font-size: 2rem;
+      color: var(--g-primary);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .device-card h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .device-card p {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Quantity Selector */
+    .quantity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .quantity-card {
+      padding: 20px;
+      border: 2px solid var(--border);
+      border-radius: var(--r-md);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .quantity-card.selected {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: var(--g-dark);
+    }
+
+    .quantity-card h4 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .quantity-card p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .quantity-card.selected p {
+      color: var(--g-dark);
+    }
+
+    /* Map Container */
+    .map-container {
+      height: 350px;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      border: 2px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    /* Buttons */
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--g-dark);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--g-mid);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--g-primary);
+      color: var(--g-primary);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: var(--g-dark);
+    }
+
+    .btn-accent:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(241, 216, 117, 0.4);
+    }
+
+    /* Benefits Section */
+    .benefits {
+      background: var(--surface);
+      padding: 80px;
+      border-top: 1px solid var(--border);
+    }
+
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .benefit-card {
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .benefit-icon {
+      width: 70px;
+      height: 70px;
+      border-radius: 20px;
+      background: var(--g-pale);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 1.8rem;
+      color: var(--g-primary);
+    }
+
+    .benefit-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .benefit-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    
+    /* Hide Native Google Translate Widget */
+    #google_translate_element,
+    #google_translate_element_footer,
+    .goog-te-banner-frame.skiptranslate,
+    .goog-te-gadget-icon,
+    .goog-te-spinner-pos {
+      display: none !important;
+    }
+    body {
+      top: 0px !important;
+    }
+    
+    /* Success Message */
+    .success-message {
+      display: none;
+      text-align: center;
+      padding: 80px 40px;
+    }
+
+    .success-message.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .success-icon {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--g-primary) 0%, var(--g-mid) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 30px;
+      font-size: 3rem;
+      color: white;
+    }
+
+    .success-message h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--g-dark);
+    }
+
+    .success-message p {
+      color: var(--muted);
+      max-width: 500px;
+      margin: 0 auto 30px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 16px 24px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .nav-actions {
+        gap: 8px;
+      }
+
+      .btn-nav-cta {
+        padding: 10px 16px;
+        font-size: 0.8rem;
+      }
+
+      .btn-lang {
+        padding: 8px 12px;
+      }
+
+      .hero {
+        padding: 120px 24px 60px;
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .progress-container {
+        padding: 20px 24px;
+      }
+
+      .progress-steps {
+        gap: 16px;
+      }
+
+      .step-info {
+        display: none;
+      }
+
+      .form-container {
+        padding: 40px 24px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .device-types {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .quantity-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .benefits {
+        padding: 60px 24px;
+      }
+
+      .benefits-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer {
+        padding: 48px 24px 24px;
+      }
+
+      .footer-top {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 32px;
+      }
+
+      .footer-social {
+        justify-content: center;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+    }
+    /* TEAM SECTION */
+    .team-section {
+      padding: 80px 0;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .team-section h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--g-dark);
+      margin-bottom: 50px;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .team-member {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .team-member:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    .member-img-wrapper {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 25px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 5px solid #f1f5f9;
+    }
+    .member-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .team-member h4 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--g-dark);
+      margin-bottom: 8px;
+    }
+    .team-member p {
+      color: var(--g-primary);
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+    .member-social {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+    .member-social i {
+      font-size: 1.2rem;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+    .member-social i:hover {
+      color: var(--g-primary);
+    }
+
+    @media (max-width: 992px) {
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .team-grid { grid-template-columns: 1fr; }
+      .team-section h2 { font-size: 2rem; }
+    }
+  </style>
+  <script src="js/translations.js"></script>
+  <script src="js/language.js"></script>
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-icon">♻️</div>
+      e-loop
+    </div>
+    <div class="nav-links">
+      <a href="index.html" data-t="home">Home</a>
+      <a href="ai-scanner.html" data-t="aiScanner">AI Scanner</a>
+      <a href="sell-device.html" data-t="sell">Sell Device</a>
+      <a href="user-profile.html" data-t="profile">My Profile</a>
+      <a href="device-tracking.html" data-t="trackDevice">Track Device</a>
+      <a href="recycling-center.html" data-t="recycling">Recycling center</a>
+      <a href="about-contact.html" data-t="about">About & Contact</a>
+      <a href="company-registration.html" style="color: var(--g-primary); font-weight: 700;" data-t="forBusiness">For Business</a>
+    </div>
+    <div class="nav-actions">
+      <div class="user-auth-wrapper">
+        <button class="btn-nav-cta" onclick="if(typeof openAuthModal === 'function') { openAuthModal(); } else { window.location.href='index.html?page=auth-page'; }" data-t="signin">Login / Sign Up</button>
+      </div>
+      <button class="btn-lang" onclick="if(typeof toggleLanguage === 'function') toggleLanguage()"><i class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+    </div>
+  </nav>
+
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge" data-t="heroBadgeBusiness">
+        <i class="fas fa-building"></i>
+        For Businesses
+      </div>
+      <h1 data-t="heroTitleBusiness">Register Your <em>Company</em></h1>
+      <p data-t="heroDescBusiness">Join Egypt's leading companies in responsible e-waste management. Get scheduled pickups, detailed reports, and CSR certificates.</p>
+    </div>
+  </section>
+
+  <!-- Progress Steps -->
+  <div class="progress-container">
+    <div class="progress-steps">
+      <div class="step active" data-step="1">
+        <div class="step-number">1</div>
+        <div class="step-info">
+          <h4 data-t="step1Title">Company Info</h4>
+          <p data-t="step1Desc">Basic details</p>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step" data-step="2">
+        <div class="step-number">2</div>
+        <div class="step-info">
+          <h4 data-t="step2Title">E-Waste Profile</h4>
+          <p data-t="step2Desc">What you recycle</p>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step" data-step="3">
+        <div class="step-number">3</div>
+        <div class="step-info">
+          <h4 data-t="step3Title">Pickup Setup</h4>
+          <p data-t="step3Desc">Schedule & location</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Container -->
+  <div class="form-container">
+    <form id="companyForm">
+      
+      <!-- Step 1: Company Information -->
+      <div class="form-section active" data-section="1">
+        <div class="form-header">
+          <h2 class="section-title" data-t="formTitle">Company Information</h2>
+          <p class="section-subtitle" data-t="formDesc">Tell us about your organization</p>
+        </div>
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label data-t="companyName">Company Name <span>*</span></label>
+            <input type="text" name="companyName" placeholder="e.g., Tech Solutions Egypt" required>
+          </div>
+          
+          <div class="form-group">
+            <label data-t="industry">Industry Type <span>*</span></label>
+            <select name="industry" required>
+              <option value="" data-t="selectIndustry">Select Industry</option>
+              <option value="technology" data-t="techIT">Technology & IT</option>
+              <option value="manufacturing" data-t="manufacturing">Manufacturing</option>
+              <option value="healthcare" data-t="healthcare">Healthcare</option>
+              <option value="education" data-t="education">Education</option>
+              <option value="retail" data-t="retailEcommerce">Retail & E-commerce</option>
+              <option value="banking" data-t="bankingFinance">Banking & Finance</option>
+              <option value="government" data-t="government">Government</option>
+              <option value="other" data-t="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label data-t="companySize">Company Size <span>*</span></label>
+            <select name="companySize" required>
+              <option value="" data-t="selectSize">Select Size</option>
+              <option value="1-50" data-t="size1">1-50 employees</option>
+              <option value="51-200" data-t="size2">51-200 employees</option>
+              <option value="201-500" data-t="size3">201-500 employees</option>
+              <option value="501-1000" data-t="size4">501-1000 employees</option>
+              <option value="1000+" data-t="size5">1000+ employees</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label data-t="taxId">Tax ID / Commercial Registration <span>*</span></label>
+            <input type="text" name="taxId" data-t-placeholder="taxIdPlaceholder" placeholder="123456789" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label data-t="hqAddress">Company Address <span>*</span></label>
+            <input type="text" name="address" placeholder="Building, Street, Area" required>
+          </div>
+
+          <div class="form-group">
+            <label data-t="governorate">Governorate <span>*</span></label>
+            <select name="governorate" required>
+              <option value="" data-t="selectGovernorate">Select Governorate</option>
+              <option value="cairo" data-t="cairo">Cairo</option>
+              <option value="alexandria" data-t="alexandria">Alexandria</option>
+              <option value="giza" data-t="giza">Giza</option>
+              <option value="qalyubia" data-t="qalyubia">Qalyubia</option>
+              <option value="port-said" data-t="portSaid">Port Said</option>
+              <option value="suez" data-t="suez">Suez</option>
+              <option value="other" data-t="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label data-t="contactPerson">Contact Person Name <span>*</span></label>
+            <input type="text" name="contactName" placeholder="Full Name" required>
+          </div>
+
+          <div class="form-group">
+            <label data-t="workEmail">Email <span>*</span></label>
+            <input type="email" name="email" placeholder="company@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label data-t="phone">Phone <span>*</span></label>
+            <input type="tel" name="phone" placeholder="+20 10 1234 5678" required>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <div></div>
+          <button type="button" class="btn btn-primary" onclick="nextStep()"><span data-t="next">Continue</span> <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 2: E-Waste Profile -->
+      <div class="form-section" data-section="2">
+        <h2 class="section-title" data-t="step2Title">E-Waste Profile</h2>
+        <p class="section-subtitle" data-t="step2Desc">What types of e-waste does your company generate?</p>
+        
+        <div class="device-types">
+          <div class="device-card" data-device="computers">
+            <i class="fas fa-desktop"></i>
+            <h4 data-t="computers">Computers</h4>
+            <p data-t="desktopsLaptops">Desktops, Laptops</p>
+          </div>
+          <div class="device-card" data-device="servers">
+            <i class="fas fa-server"></i>
+            <h4 data-t="servers">Servers</h4>
+            <p data-t="dataCenterEquipment">Data center equipment</p>
+          </div>
+          <div class="device-card" data-device="phones">
+            <i class="fas fa-mobile-alt"></i>
+            <h4 data-t="phones">Phones</h4>
+            <p data-t="phonesTablets">Smartphones, Tablets</p>
+          </div>
+          <div class="device-card" data-device="printers">
+            <i class="fas fa-print"></i>
+            <h4 data-t="printers">Printers</h4>
+            <p data-t="printersScanners">Printers, Scanners</p>
+          </div>
+          <div class="device-card" data-device="cables">
+            <i class="fas fa-plug"></i>
+            <h4 data-t="cables">Cables</h4>
+            <p data-t="cablesChargers">Cables, Chargers</p>
+          </div>
+          <div class="device-card" data-device="batteries">
+            <i class="fas fa-battery-full"></i>
+            <h4 data-t="batteries">Batteries</h4>
+            <p data-t="allBatteryTypes">All battery types</p>
+          </div>
+          <div class="device-card" data-device="monitors">
+            <i class="fas fa-tv"></i>
+            <h4 data-t="monitors">Monitors</h4>
+            <p data-t="lcdLedDisplays">LCD, LED displays</p>
+          </div>
+          <div class="device-card" data-device="other">
+            <i class="fas fa-box"></i>
+            <h4 data-t="other">Other</h4>
+            <p data-t="miscellaneous">Miscellaneous</p>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; color: var(--g-dark);" data-t="estimatedMonthlyVolume">Estimated Monthly Volume</h3>
+        <div class="quantity-grid">
+          <div class="quantity-card" data-quantity="small">
+            <h4 data-t="smallVol">Small</h4>
+            <p data-t="smallVolDesc">1-10 devices/month</p>
+          </div>
+          <div class="quantity-card" data-quantity="medium">
+            <h4 data-t="mediumVol">Medium</h4>
+            <p data-t="mediumVolDesc">11-50 devices/month</p>
+          </div>
+          <div class="quantity-card" data-quantity="large">
+            <h4 data-t="largeVol">Large</h4>
+            <p data-t="largeVolDesc">50+ devices/month</p>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label data-t="additionalNotes">Additional Notes (Optional)</label>
+          <textarea name="notes" rows="4" data-t-placeholder="notesPlaceholder" placeholder="Tell us more about your e-waste management needs..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="prevStep()"><i class="fas fa-arrow-left"></i> <span data-t="prev">Back</span></button>
+          <button type="button" class="btn btn-primary" onclick="nextStep()"><span data-t="next">Continue</span> <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3: Pickup Setup -->
+      <div class="form-section" data-section="3">
+        <h2 class="section-title" data-t="step3Title">Pickup Schedule</h2>
+        <p class="section-subtitle" data-t="step3Desc">Set up your preferred collection schedule</p>
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label data-t="pickupFrequency">Pickup Frequency <span>*</span></label>
+            <select name="frequency" required>
+              <option value="" data-t="selectFrequency">Select Frequency</option>
+              <option value="weekly" data-t="weekly">Weekly</option>
+              <option value="biweekly" data-t="biweekly">Bi-weekly</option>
+              <option value="monthly" data-t="monthly">Monthly</option>
+              <option value="quarterly" data-t="quarterly">Quarterly</option>
+              <option value="on-demand" data-t="onDemand">On-demand</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label data-t="preferredDay">Preferred Day <span>*</span></label>
+            <select name="preferredDay" required>
+              <option value="" data-t="selectDay">Select Day</option>
+              <option value="sunday" data-t="sunday">Sunday</option>
+              <option value="monday" data-t="monday">Monday</option>
+              <option value="tuesday" data-t="tuesday">Tuesday</option>
+              <option value="wednesday" data-t="wednesday">Wednesday</option>
+              <option value="thursday" data-t="thursday">Thursday</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label data-t="preferredTime">Preferred Time <span>*</span></label>
+            <select name="preferredTime" required>
+              <option value="" data-t="selectTime">Select Time</option>
+              <option value="morning" data-t="morningTime">Morning (9AM - 12PM)</option>
+              <option value="afternoon" data-t="afternoonTime">Afternoon (12PM - 3PM)</option>
+              <option value="evening" data-t="eveningTime">Evening (3PM - 6PM)</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.2rem; font-weight: 700; margin: 32px 0 16px; color: var(--g-dark);" data-t="pickupLocation">Pickup Location</h3>
+        <p style="color: var(--muted); margin-bottom: 16px;" data-t="mapInstruction">Click on the map to set your exact pickup location</p>
+        <div class="map-container" id="map"></div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="prevStep()"><i class="fas fa-arrow-left"></i> <span data-t="prev">Back</span></button>
+          <button type="submit" class="btn btn-accent"><span data-t="submit">Complete Registration</span> <i class="fas fa-check"></i></button>
+        </div>
+      </div>
+
+      <!-- Success Message -->
+      <div class="success-message" id="successMessage">
+        <div class="success-icon">
+          <i class="fas fa-check"></i>
+        </div>
+        <h2 data-t="regComplete">Registration Complete!</h2>
+        <p data-t="regCompleteDesc">Thank you for registering your company with E-Loop. Our team will review your application and contact you within 24 hours to set up your account.</p>
+        <a href="index.html" class="btn btn-primary" data-t="backHome">Back to Home</a>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Benefits Section -->
+  <section class="benefits">
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <i class="fas fa-truck"></i>
+        </div>
+        <h3 data-t="scheduledPickups">Scheduled Pickups</h3>
+        <p data-t="scheduledPickupsDesc">Regular, reliable collection service tailored to your business needs</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <i class="fas fa-file-alt"></i>
+        </div>
+        <h3 data-t="detailedReports">Detailed Reports</h3>
+        <p data-t="detailedReportsDesc">Track your environmental impact with comprehensive monthly reports</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <i class="fas fa-certificate"></i>
+        </div>
+        <h3 data-t="csrCertificates">CSR Certificates</h3>
+        <p data-t="csrCertificatesDesc">Receive official certificates for your sustainability efforts</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">
+          <i class="fas fa-headset"></i>
+        </div>
+        <h3 data-t="dedicatedSupport">Dedicated Support</h3>
+        <p data-t="dedicatedSupportDesc">Priority customer service and account management</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM SECTION -->
+  <section class="team-section">
+    <div class="container">
+      <h2 data-t="meetTeam">Meet Our Green Team</h2>
+      <div class="team-grid">
+        <div class="team-member">
+          <div class="member-img-wrapper">
+            <img src="team_adam.png" alt="Adam Hassan">
+          </div>
+          <h4 data-t="teamAdam">Adam Hassan</h4>
+          <p data-t="roleCEO">CEO & Founder</p>
+          <div class="member-social">
+            <i class="fab fa-linkedin-in"></i>
+            <i class="fab fa-twitter"></i>
+          </div>
+        </div>
+        <div class="team-member">
+          <div class="member-img-wrapper">
+            <img src="team_sarah.png" alt="Sarah Ahmed">
+          </div>
+          <h4 data-t="teamSarah">Sarah Ahmed</h4>
+          <p data-t="roleOps">Head of Operations</p>
+          <div class="member-social">
+            <i class="fab fa-linkedin-in"></i>
+            <i class="fab fa-twitter"></i>
+          </div>
+        </div>
+        <div class="team-member">
+          <div class="member-img-wrapper">
+            <img src="team_mohamed.png" alt="Mohamed Ali">
+          </div>
+          <h4 data-t="teamMohamed">Mohamed Ali</h4>
+          <p data-t="roleCTO">CTO</p>
+          <div class="member-social">
+            <i class="fab fa-linkedin-in"></i>
+            <i class="fab fa-twitter"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-logo">
+          <div class="logo-icon">♻️</div> e-loop
+        </div>
+        <p class="footer-brand-desc" data-t="footerDesc">Egypt's first AI-powered e-waste management platform — connecting users with certified recycling companies for a greener tomorrow.</p>
+        <div class="footer-social">
+          <a href="https://x.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn">𝕏</a>
+          
+          <a href="https://www.facebook.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+          
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 data-t="platform">Platform</h4>
+        <ul>
+          <li><a href="index.html?page=landing" data-t="howLabel">How It Works</a></li>
+          <li><a href="index.html?page=sell-device" data-t="smartPricing">AI Pricing</a></li>
+          <li><a href="index.html?page=recycling-center" data-t="recycling">Drop-off Map</a></li>
+          <li><a href="index.html?page=landing" data-t="earnRewards">Rewards</a></li>
+          <li><a href="device-tracking.html">Order Tracking</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-t="company">Company</h4>
+        <ul>
+          <li><a href="index.html?page=about-contact">About E-Loop</a></li>
+          <li><a href="index.html?page=landing">Our Partners</a></li>
+          <li><a href="index.html?page=landing">Careers</a></li>
+          <li><a href="index.html?page=landing">Press & Media</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-t="support">Support</h4>
+        <ul>
+          <li><a href="index.html?page=about-contact">Help Center</a></li>
+          <li><a href="index.html?page=about-contact" data-t="about">Contact Us</a></li>
+          <li><a href="index.html?page=landing">Privacy Policy</a></li>
+          <li><a href="index.html?page=landing">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 E-Loop</p>
+      <p data-t="madeWith">Made with 💚 for a greener Egypt</p>
+    </div>
+  </footer>
+
+  <script>
+    // Multi-step form logic
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    function updateSteps() {
+      document.querySelectorAll('.step').forEach((step, index) => {
+        step.classList.remove('active', 'completed');
+        if (index + 1 < currentStep) {
+          step.classList.add('completed');
+        } else if (index + 1 === currentStep) {
+          step.classList.add('active');
+        }
+      });
+
+      document.querySelectorAll('.step-connector').forEach((conn, index) => {
+        conn.classList.toggle('completed', index + 1 < currentStep);
+      });
+
+      document.querySelectorAll('.form-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.querySelector(`[data-section="${currentStep}"]`).classList.add('active');
+      
+      // Refresh map size if in Step 3
+      if (currentStep === 3 && map) {
+        setTimeout(() => { map.invalidateSize(); }, 350);
+      }
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps) {
+        currentStep++;
+        updateSteps();
+        
+        // Initialize map when reaching Step 3
+        if (currentStep === 3) {
+          setTimeout(() => {
+            initMap();
+          }, 300);
+        }
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateSteps();
+      }
+    }
+
+    // Device type selection
+    document.querySelectorAll('.device-card').forEach(card => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('selected');
+      });
+    });
+
+    // Quantity selection
+    document.querySelectorAll('.quantity-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.quantity-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+    });
+
+    // Initialize map
+    let map = null;
+    let marker = null;
+    let mapInitialized = false;
+
+    function initMap() {
+      if (mapInitialized) {
+        setTimeout(() => { map.invalidateSize(); }, 100);
+        return;
+      }
+      
+      // Wait for container to be visible and have dimensions
+      const mapContainer = document.getElementById('map');
+      if (!mapContainer || mapContainer.offsetWidth === 0) {
+        setTimeout(initMap, 100);
+        return;
+      }
+      
+      // Cairo, Egypt coordinates
+      map = L.map('map', {
+        center: [30.0444, 31.2357],
+        zoom: 13,
+        scrollWheelZoom: false
+      });
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Add Cairo marker
+      marker = L.marker([30.0444, 31.2357]).addTo(map);
+      marker.bindPopup('Your Company Location<br>Click to change').openPopup();
+
+      map.on('click', (e) => {
+        if (marker) {
+          marker.setLatLng(e.latlng);
+          marker.bindPopup('Selected Location').openPopup();
+        } else {
+          marker = L.marker(e.latlng).addTo(map);
+          marker.bindPopup('Selected Location').openPopup();
+        }
+      });
+      
+      mapInitialized = true;
+    }
+
+    // Form submission
+    document.getElementById('companyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const btn = e.target.querySelector('button[type="submit"]') || e.target.querySelector('.btn-accent');
+      const originalText = btn ? btn.innerHTML : 'Submit';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+      }
+
+      try {
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+        
+        // Add selected device types
+        const selectedDevices = [];
+        document.querySelectorAll('.device-card.selected').forEach(card => {
+          selectedDevices.push(card.querySelector('h4').textContent);
+        });
+        data.deviceTypes = selectedDevices;
+
+        // Add quantity
+        const selectedQuantity = document.querySelector('.quantity-card.selected');
+        data.quantityRange = selectedQuantity ? selectedQuantity.querySelector('h4').textContent : 'Unspecified';
+
+        // Add user info
+        const user = window.firebaseAuth?.auth?.currentUser;
+        data.userId = user ? user.uid : 'anonymous';
+        data.submittedAt = window.firebaseFirestore?.serverTimestamp ? window.firebaseFirestore.serverTimestamp() : new Date().toISOString();
+
+        // Save to Firestore
+        const db = window.firebaseFirestore?.db;
+        const collection = window.firebaseFirestore?.collection;
+        const addDoc = window.firebaseFirestore?.addDoc;
+
+        if (db && collection && addDoc) {
+          await addDoc(collection(db, "companies"), data);
+          console.log('Company registration saved to Firestore');
+        }
+
+        // Show success
+        document.querySelectorAll('.form-section').forEach(s => s.style.display = 'none');
+        const progressContainer = document.querySelector('.progress-container');
+        if (progressContainer) progressContainer.style.display = 'none';
+        document.getElementById('successMessage').classList.add('active');
+        
+        // Scroll to success message
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      } catch (error) {
+        console.error('Error registering company:', error);
+        alert('Failed to register company. Please try again.');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }
+      }
+    });
+
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      if (map && currentStep === 3) {
+        map.invalidateSize();
+      }
+    });
+
+  </script>
+  
+  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
+  <!-- Firebase Compat Scripts for local file:// support -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-loader.js"></script>
+  <script src="shared.js"></script>
+  <script src="shared-nav.js"></script>
+
+
+  <script>
+    // Emergency splash hide for file:// and slow loads
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log("DOM Loaded - starting splash timer");
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => { 
+            if(splash.parentNode) splash.remove(); 
+            document.body.style.overflow = ''; 
+          }, 600);
+        }
+      }, 2000);
+    });
+  </script>
+
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>
+
+
+
+
+
+

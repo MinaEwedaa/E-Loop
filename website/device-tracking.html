@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Order - E-Loop</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script src="js/translations.js"></script>
+  <script src="js/language.js"></script>
+  <link rel="stylesheet" href="style.css">
+
+  
+  <style>
+    /* Page specific overrides */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 60px 20px;
+    }
+
+
+    /* Tracking Header */
+    .tracking-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .tracking-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--g-dark);
+    }
+
+    .tracking-subtitle {
+      font-size: 1.125rem;
+      color: var(--muted);
+    }
+
+    /* Tracking Search Card */
+    .tracking-search-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 40px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+
+    .tracking-input {
+      flex: 1;
+      padding: 16px 24px;
+      border: 2px solid var(--border);
+      border-radius: 50px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.3s;
+    }
+
+    .tracking-input:focus {
+      outline: none;
+      border-color: var(--g-primary);
+      box-shadow: 0 0 0 4px rgba(140, 179, 137, 0.1);
+    }
+
+    .btn-track {
+      background: var(--g-primary);
+      color: white;
+      padding: 16px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-track:hover {
+      background: var(--g-dark);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Tracking Status Card */
+    .tracking-status-card {
+      display: none; /* Shown after search */
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 40px;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.5s ease-out;
+    }
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-id {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--g-dark);
+    }
+
+    .status-badge {
+      background: var(--g-pale);
+      color: var(--g-mid);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 40px;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -40px;
+      top: 0;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 4px solid var(--surface);
+      z-index: 1;
+    }
+
+    .timeline-item.completed .timeline-dot {
+      background: var(--g-primary);
+    }
+
+    .timeline-item.active .timeline-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(241, 216, 117, 0.3);
+    }
+
+    .timeline-content {
+      padding-top: -4px;
+    }
+
+    .timeline-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--g-dark);
+      margin-bottom: 4px;
+    }
+
+    .timeline-date {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .timeline-desc {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* FULL FOOTER STYLES */
+    .footer {
+      background: var(--g-dark);
+      color: rgba(255, 255, 255, .7);
+      padding: 64px 80px 32px;
+      margin-top: 80px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .footer-brand-logo {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: white;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-brand-desc {
+      font-size: .85rem;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 10px;
+    }
+
+    .soc-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .08);
+      color: white;
+      font-size: .9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+      cursor: pointer;
+    }
+
+    .soc-btn:hover {
+      background: var(--g-primary);
+      transform: translateY(-2px);
+    }
+
+    .footer-col h4 {
+      font-size: .82rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 18px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col ul li a {
+      font-size: .85rem;
+      color: rgba(255, 255, 255, .55);
+      transition: color .2s;
+      text-decoration: none;
+    }
+
+    .footer-col ul li a:hover {
+      color: white;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .footer-bottom p {
+      font-size: .78rem;
+    }
+
+    @media (max-width: 992px) {
+      .footer-top {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .footer { padding: 40px 20px; }
+      .footer-top { grid-template-columns: 1fr; gap: 32px; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+      .input-group { flex-direction: column; }
+      .btn-track { width: 100%; }
+    }
+  </style>
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-icon">♻️</div>
+      e-loop
+    </div>
+    <div class="nav-links">
+      <a href="index.html" data-t="home">Home</a>
+      <a href="ai-scanner.html" data-t="aiScanner">AI Scanner</a>
+      <a href="sell-device.html" data-t="sell">Sell Device</a>
+      <a href="user-profile.html" data-t="profile">My Profile</a>
+      <a href="device-tracking.html" style="color: var(--g-primary); font-weight: 700;" data-t="trackDevice">Track Device</a>
+      <a href="recycling-center.html" data-t="recycling">Recycling center</a>
+      <a href="about-contact.html" data-t="about">About & Contact</a>
+      <a href="company-registration.html" data-t="forBusiness">For Business</a>
+    </div>
+    <div class="nav-actions">
+      <div class="user-auth-wrapper">
+        <button class="btn-nav-cta" onclick="if(typeof openAuthModal === 'function') { openAuthModal(); } else { window.location.href='index.html?page=auth-page'; }" data-t="signin">Login / Sign Up</button>
+      </div>
+      <button class="btn-lang" onclick="if(typeof toggleLanguage === 'function') toggleLanguage()"><i class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+    </div>
+  </nav>
+
+
+  <!-- Main Content -->
+  <div class="container">
+    <header class="tracking-header">
+      <h1 class="tracking-title" data-t="trackTitle">Track Your E-Waste</h1>
+      <p class="tracking-subtitle" data-t="trackSub">Enter your tracking ID to see the status of your recycling order</p>
+    </header>
+
+    <div class="tracking-search-card">
+      <div class="input-group">
+        <input type="text" id="trackingId" class="tracking-input" data-t-placeholder="trackInput" placeholder="Enter Tracking ID (e.g. EL-12345)">
+        <button class="btn-track" onclick="trackOrder()" data-t="trackBtn">Track Now</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--muted);" data-t="trackNote">You can find your ID in the confirmation email or your profile</p>
+    </div>
+
+    <!-- Status Results (Hidden by default) -->
+    <div id="statusResult" class="tracking-status-card">
+      <div class="status-header">
+        <div class="order-info">
+          <div class="order-id" id="displayId">EL-12345</div>
+          <div style="font-size: 0.9rem; color: var(--muted);">Device: iPhone 13 Pro</div>
+        </div>
+        <div class="status-badge">In Transit</div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item completed">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-t="orderPlaced">Order Placed</div>
+            <div class="timeline-date">Oct 24, 2026 - 10:30 AM</div>
+            <div class="timeline-desc" data-t="orderPlacedDesc">Your recycling request has been received and confirmed.</div>
+          </div>
+        </div>
+        <div class="timeline-item completed">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-t="aiVerified">AI Assessment Verified</div>
+            <div class="timeline-date">Oct 24, 2026 - 02:15 PM</div>
+            <div class="timeline-desc" data-t="aiVerifiedDesc">Our team verified the AI scan results for your device.</div>
+          </div>
+        </div>
+        <div class="timeline-item active">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-t="courierOut">Courier Out for Pickup</div>
+            <div class="timeline-date">Today - 09:00 AM</div>
+            <div class="timeline-desc" data-t="courierOutDesc">A certified E-Loop courier is on the way to your location.</div>
+          </div>
+        </div>
+        <div class="timeline-item" data-aos="fade-up">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-t="recyclingArrival">Recycling Center Arrival</div>
+            <div class="timeline-date">Expected Oct 26, 2026</div>
+            <div class="timeline-desc" data-t="recyclingArrivalDesc">Device will be processed for sustainable parts recovery.</div>
+            <button class="btn-view-center" onclick="window.location.href='index.html?page=recycling-center'" style="margin-top:12px; padding:6px 16px; font-size:0.8rem; background:rgba(140, 179, 137, 0.1); border:1px solid var(--g-primary); color:var(--g-primary); border-radius:6px; cursor:pointer; font-weight:700; transition:all 0.3s;" onmouseover="this.style.background='var(--g-primary)'; this.style.color='white'" onmouseout="this.style.background='rgba(140, 179, 137, 0.1)'; this.style.color='var(--g-primary)'" data-t="viewCenter">
+              <i class="fas fa-map-marker-alt"></i> View Center on Map
+            </button>
+          </div>
+        </div>
+        <div class="timeline-item" data-aos="fade-up">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-t="rewardDisbursed">Reward Disbursed</div>
+            <div class="timeline-date">Pending</div>
+            <div class="timeline-desc" data-t="rewardDisbursedDesc">Credits will be added to your E-Loop wallet once processed.</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- LINK TO RECYCLING CENTERS -->
+      <div class="center-lookup-card" style="margin-top:40px; padding:24px; background:linear-gradient(135deg, #f8faf8, #ffffff); border-radius:16px; border:1px solid rgba(140, 179, 137, 0.3); display:flex; align-items:center; gap:20px;">
+        <div style="font-size:2.5rem;">🏢</div>
+        <div style="flex:1;">
+            <h4 style="margin:0 0 4px; color:var(--g-dark); font-weight:800;" data-t="centersEgypt">27 Certified Centers Across Egypt</h4>
+            <p style="margin:0; font-size:0.85rem; color:var(--muted);" data-t="dropOffSub">Find the nearest center to your location or track where your device is headed.</p>
+        </div>
+        <button class="btn-cta-accent" onclick="window.location.href='index.html?page=recycling-center'" style="padding:10px 20px; font-size:0.9rem;" data-t="findNearest">Find Nearest Center</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-logo">
+          <div class="logo-icon">♻️</div> e-loop
+        </div>
+        <p class="footer-brand-desc">Egypt's first AI-powered e-waste management platform — connecting users with certified recycling companies for a greener tomorrow.</p>
+        <div class="footer-social">
+          <a href="https://x.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn">𝕏</a>
+          
+          <a href="https://www.facebook.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+          
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 data-t="platform">Platform</h4>
+        <ul>
+          <li><a href="index.html?page=landing" data-t="howLabel">How It Works</a></li>
+          <li><a href="index.html?page=sell-device" data-t="smartPricing">AI Pricing</a></li>
+          <li><a href="index.html?page=recycling-center" data-t="recycling">Drop-off Map</a></li>
+          <li><a href="index.html?page=landing" data-t="earnRewards">Earn Rewards</a></li>
+          <li><a href="device-tracking.html" data-t="trackDevice">Order Tracking</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-t="company">Company</h4>
+        <ul>
+          <li><a href="index.html?page=about-contact">About E-Loop</a></li>
+          <li><a href="index.html?page=landing">Our Partners</a></li>
+          <li><a href="index.html?page=landing">Careers</a></li>
+          <li><a href="index.html?page=landing">Press & Media</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-t="support">Support</h4>
+        <ul>
+          <li><a href="index.html?page=about-contact">Help Center</a></li>
+          <li><a href="index.html?page=about-contact" data-t="about">Contact Us</a></li>
+          <li><a href="index.html?page=landing">Privacy Policy</a></li>
+          <li><a href="index.html?page=landing">Terms of Use</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 E-Loop</p>
+      <p>Made with 💚 for a greener Egypt</p>
+    </div>
+  </footer>
+
+  <!-- Firebase & Shared Scripts -->
+  <!-- Firebase Compat Scripts for local file:// support -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-loader.js"></script>
+  <script src="js/db-service.js"></script>
+  <script src="shared.js"></script>
+  <script src="shared-nav.js"></script>
+
+  <script>
+    async function trackOrder() {
+      const id = document.getElementById('trackingId').value.trim();
+      if (!id) {
+        alert('Please enter a valid tracking ID');
+        return;
+      }
+      
+      const btn = document.querySelector('.btn-track');
+      const originalText = btn.innerText;
+      btn.innerText = 'Searching...';
+      btn.disabled = true;
+
+      // Allow brief timeout for db-service to search Firestore and localStorage
+      setTimeout(async () => {
+        const allDevices = await window.dbService.getAllDevices();
+        
+        // Find matching device
+        const device = allDevices.find(d => 
+          (d.id && d.id.toLowerCase() === id.toLowerCase()) || 
+          (d.id && d.id.split('_')[1] === id)
+        );
+
+        btn.innerText = originalText;
+        btn.disabled = false;
+
+        if (!device) {
+          alert('Tracking ID not found. Try "scan_demo_1" or look at your Profile submissions history!');
+          return;
+        }
+
+        // Populate dynamic results
+        document.getElementById('displayId').innerText = device.id.toUpperCase();
+        document.querySelector('.order-info div').innerHTML = `Device: <b>${device.brand} ${device.model}</b> (${device.category})`;
+        
+        const badge = document.querySelector('.status-badge');
+        badge.innerText = device.status;
+        
+        // Apply status class styling
+        badge.className = 'status-badge';
+        if (device.status === 'Scanned') badge.style.background = 'rgba(14, 165, 233, 0.15)';
+        else if (device.status === 'Listed') badge.style.background = 'rgba(245, 158, 11, 0.15)';
+        else if (device.status === 'Sold') badge.style.background = 'rgba(139, 92, 246, 0.15)';
+        else if (device.status === 'Recycled') badge.style.background = 'rgba(16, 185, 129, 0.15)';
+
+        // Update Timeline
+        const items = document.querySelectorAll('.timeline-item');
+        items.forEach(item => {
+          item.className = 'timeline-item'; // Reset
+        });
+
+        if (device.status === 'Scanned') {
+          items[0].className = 'timeline-item completed';
+          items[1].className = 'timeline-item active';
+        } else if (device.status === 'Listed') {
+          items[0].className = 'timeline-item completed';
+          items[1].className = 'timeline-item completed';
+          items[2].className = 'timeline-item active';
+        } else if (device.status === 'Sold') {
+          items[0].className = 'timeline-item completed';
+          items[1].className = 'timeline-item completed';
+          items[2].className = 'timeline-item completed';
+          items[3].className = 'timeline-item active';
+        } else if (device.status === 'Recycled') {
+          items[0].className = 'timeline-item completed';
+          items[1].className = 'timeline-item completed';
+          items[2].className = 'timeline-item completed';
+          items[3].className = 'timeline-item completed';
+          items[4].className = 'timeline-item active';
+        }
+
+        document.getElementById('statusResult').style.display = 'block';
+        
+        // Scroll to results
+        window.scrollTo({
+          top: document.getElementById('statusResult').offsetTop - 100,
+          behavior: 'smooth'
+        });
+      }, 600);
+    }
+  </script>
+
+  <script>
+    // Emergency splash hide
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => { 
+            if(splash.parentNode) splash.remove(); 
+          }, 600);
+        }
+      }, 1000);
+    });
+  </script>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>
+
+
+
+

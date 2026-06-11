@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — My Profile</title>
+  <meta name="description"
+    content="E-Loop: The most advanced electronic waste management platform. Recyle, Earn, and Save the Planet.">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script src="js/translations.js"></script>
+  <script src="js/language.js"></script>
+  <link rel="stylesheet" href="style.css">
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css"
+    rel="stylesheet">
+</head>
+
+<body>
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-logo">
+      <div class="logo-icon-large">♻️</div>
+      <h1>e-loop</h1>
+    </div>
+    <div class="splash-loader"></div>
+  </div>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+  <div id="user-profile" class="page active" style="min-height: 100vh; background: var(--bg);">
+    <nav class="navbar">
+      <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+        <div class="logo-icon">♻️</div>
+        e-loop
+      </div>
+      <div class="nav-links">
+        <a href="index.html" data-t="home">Home</a>
+        <a href="ai-scanner.html" data-t="aiScanner">AI Scanner</a>
+        <a href="sell-device.html" data-t="sell">Sell Device</a>
+        <a href="user-profile.html" style="color: var(--g-primary); font-weight: 700;" data-t="profile">My Profile</a>
+        <a href="device-tracking.html" data-t="trackDevice">Track Device</a>
+        <a href="recycling-center.html" data-t="recycling">Recycling center</a>
+        <a href="about-contact.html" data-t="about">About & Contact</a>
+        <a href="company-registration.html" data-t="forBusiness">For Business</a>
+      </div>
+      <div class="nav-actions">
+        <div class="user-auth-wrapper">
+          <button class="btn-nav-cta"
+            onclick="if(typeof openAuthModal === 'function') { openAuthModal(); } else { window.location.href='index.html?page=auth-page'; }"
+            data-t="signin">Login / Sign Up</button>
+        </div>
+        <button class="btn-lang" onclick="if(typeof toggleLanguage === 'function') toggleLanguage()"><i
+            class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+      </div>
+    </nav>
+
+    <div class="profile-container">
+      <div class="profile-header">
+        <div class="ph-user">
+          <div class="profile-av" id="profile-avatar">...</div>
+          <div>
+            <h2 id="profile-name" style="font-weight:900; color:var(--g-dark);" data-t="loading">Loading profile...</h2>
+            <p id="profile-meta" style="color:var(--muted); font-size:0.9rem;" data-t="loading">Loading...</p>
+          </div>
+        </div>
+        <a class="btn-wizard-green"
+          style="padding:12px 24px; border-radius:50px; font-weight:700; border:none; text-decoration:none; display:inline-block;"
+          href="sell-device.html" data-t="sellNew">+ Sell New Device</a>
+      </div>
+
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div class="ic-val" id="prof-co2">—</div>
+          <div class="ic-label" data-t="co2SavedLabel">🌱 KG CO2 Saved</div>
+        </div>
+        <div class="impact-card">
+          <div class="ic-val" id="prof-points">—</div>
+          <div class="ic-label" data-t="ecoPointsLabel">🏆 Eco-Points</div>
+        </div>
+        <div class="impact-card">
+          <div class="ic-val" id="prof-trees">—</div>
+          <div class="ic-label" data-t="treesEquivLabel">🌳 Trees Equivalent</div>
+        </div>
+        <div class="impact-card">
+          <div class="ic-val" id="prof-devices">—</div>
+          <div class="ic-label" data-t="devicesRecycledLabel">📱 Devices Recycled</div>
+        </div>
+      </div>
+
+      <div class="dash-section-title" data-t="achievementsTitle">🏆 Your Achievements</div>
+      <div class="badge-row" id="badge-container">
+        <div class="badge-item" id="badge-starter">
+          <div class="badge-icon">🌱</div>
+          <div class="badge-info">
+            <h5 data-t="greenStarter">Green Starter</h5>
+            <p data-t="greenStarterDesc">First device recycled</p>
+          </div>
+        </div>
+        <div class="badge-item" id="badge-warrior">
+          <div class="badge-icon">⚔️</div>
+          <div class="badge-info">
+            <h5 data-t="wasteWarrior">Waste Warrior</h5>
+            <p data-t="wasteWarriorDesc">Recycle 5+ devices</p>
+          </div>
+        </div>
+        <div class="badge-item" id="badge-guardian">
+          <div class="badge-icon">🌍</div>
+          <div class="badge-info">
+            <h5 data-t="earthGuardian">Earth Guardian</h5>
+            <p data-t="earthGuardianDesc">Save 100kg of CO2</p>
+          </div>
+        </div>
+        <div class="badge-item" id="badge-champion">
+          <div class="badge-icon">👑</div>
+          <div class="badge-info">
+            <h5 data-t="ecoChampion">Eco Champion</h5>
+            <p data-t="ecoChampionDesc">Earn 500+ points</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-section-title" data-t="mySubmissions">📂 My Submissions</div>
+      <div class="subs-card">
+        <table class="subs-table">
+          <thead>
+            <tr>
+              <th data-t="device">Device</th>
+              <th data-t="date">Date</th>
+              <th data-t="value">Value</th>
+              <th data-t="status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="userSubmissionsList">
+            <tr>
+              <td colspan="4" style="text-align:center; padding:30px; color:var(--muted);">
+                <i class="fas fa-spinner fa-spin" style="font-size:1.5rem; margin-bottom:10px; display:block;"></i>
+                <span data-t="loadingSubmissions">Loading your submissions...</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dash-section-title" data-t="recentScans">🔍 Recent AI Scans</div>
+      <div class="subs-card" style="margin-bottom: 40px;">
+        <table class="subs-table">
+          <thead>
+            <tr>
+              <th data-t="detectedDevice">Detected Device</th>
+              <th data-t="category">Category</th>
+              <th data-t="confidence">Confidence</th>
+              <th data-t="date">Date</th>
+            </tr>
+          </thead>
+          <tbody id="userScansList">
+            <tr>
+              <td colspan="4" style="text-align:center; padding:30px; color:var(--muted);">
+                <span data-t="noScans">No recent scans found.</span> <a href="ai-scanner.html"
+                  style="color:var(--g-primary); font-weight:700;" data-t="scanNow">Scan a device →</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-logo">
+            <div class="logo-icon">♻️</div> e-loop
+          </div>
+          <p class="footer-brand-desc" data-t="footerDesc">Egypt's first AI-powered e-waste management platform —
+            connecting users with
+            certified recycling companies for a greener tomorrow.</p>
+          <div class="footer-social">
+            <a href="https://x.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn">𝕏</a>
+
+            <a href="https://www.facebook.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn"><i
+                class="fab fa-facebook-f"></i></a>
+
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 data-t="platform">Platform</h4>
+          <ul>
+            <li><a href="landing.html" data-t="howLabel">How It Works</a></li>
+            <li><a href="sell-device.html" data-t="smartPricing">AI Pricing</a></li>
+            <li><a href="recycling-center.html" data-t="recycling">Drop-off Map</a></li>
+            <li><a href="landing.html" data-t="earnRewards">Rewards</a></li>
+            <li><a href="device-tracking.html">Order Tracking</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-t="company">Company</h4>
+          <ul>
+            <li><a href="about-contact.html">About E-Loop</a></li>
+            <li><a href="landing.html">Our Partners</a></li>
+            <li><a href="landing.html">Careers</a></li>
+            <li><a href="landing.html">Press & Media</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-t="support">Support</h4>
+          <ul>
+            <li><a href="about-contact.html">Help Center</a></li>
+            <li><a href="about-contact.html" data-t="about">Contact Us</a></li>
+            <li><a href="landing.html">Privacy Policy</a></li>
+            <li><a href="landing.html">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 E-Loop</p>
+        <p data-t="madeWith">Made with 💚 for a greener Egypt</p>
+      </div>
+    </footer>
+  </div>
+  <div id="notification-toast"></div>
+
+  <!-- Firebase Loader -->
+  <script src="js/firebase-loader.js"></script>
+  <script src="js/db-service.js"></script>
+  <script src="shared.js"></script>
+  <script src="shared-nav.js"></script>
+
+  <script>
+    // ============================================
+    // USER PROFILE — REAL FIREBASE DATA ENGINE
+    // ============================================
+
+    async function renderProfileData(user) {
+      try {
+        let userId = "demo_user";
+        let userName = "E-Loop Eco User";
+        let userEmail = "eco@eloop.com";
+        let joinDate = "May 2026";
+        let points = 250;
+
+        const isLoggedLocal = localStorage.getItem('userLogged') === 'true';
+        const localEmail = localStorage.getItem('userEmail');
+        const localName = localStorage.getItem('userName') || (localEmail ? localEmail.split('@')[0] : 'Eco User');
+
+        if (user) {
+          userId = user.uid || user.userId;
+          userName = user.displayName || user.name || user.email?.split('@')[0] || "Eco User";
+          userEmail = user.email || "";
+        } else if (isLoggedLocal && localEmail) {
+          userId = "local_logged_user_" + localEmail.replace(/[^a-zA-Z0-9]/g, "_");
+          userName = localName;
+          userEmail = localEmail;
+        } else {
+          const localUserObj = {
+            userId: userId, name: userName, email: userEmail,
+            totalPoints: 350, createdAt: new Date().toISOString()
+          };
+          localStorage.setItem('e_loop_local_user', JSON.stringify(localUserObj));
+          let localUsers = JSON.parse(localStorage.getItem('e_loop_local_users') || '{}');
+          if (!localUsers[userId]) {
+            localUsers[userId] = localUserObj;
+            localStorage.setItem('e_loop_local_users', JSON.stringify(localUsers));
+          }
+        }
+
+        // 1. RENDER HEADER IMMEDIATELY BEFORE ANY ASYNC CALLS (INSTANT SPEED!)
+        const lang = localStorage.getItem('language') || 'ar';
+        let welcomeTxt = 'Welcome back';
+        let sinceTxt = 'Member since';
+        if (typeof translations !== 'undefined' && translations[lang]) {
+          welcomeTxt = translations[lang].welcomeBack || welcomeTxt;
+          sinceTxt = translations[lang].memberSince || sinceTxt;
+        }
+
+        const nameEl = document.getElementById('profile-name');
+        const metaEl = document.getElementById('profile-meta');
+        if (nameEl) {
+          nameEl.removeAttribute('data-t');
+          nameEl.innerText = `${welcomeTxt}, ${userName}!`;
+        }
+        if (metaEl) {
+          metaEl.removeAttribute('data-t');
+          metaEl.innerText = `${sinceTxt} ${joinDate} • Eco Pioneer`;
+        }
+
+        const avatarEl = document.getElementById('profile-avatar');
+        if (avatarEl) avatarEl.textContent = userName.charAt(0).toUpperCase();
+
+        // 2. FETCH POINTS ASYNCHRONOUSLY
+        try {
+          if (window.dbService && window.dbService.getUserPoints) {
+            const pointsPromise = window.dbService.getUserPoints(userId);
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 1500));
+            points = await Promise.race([pointsPromise, timeoutPromise]);
+          }
+        } catch (e) {
+          console.warn("Points fetch timed out or failed, using local fallback:", e);
+          points = isLoggedLocal ? 350 : 250;
+        }
+
+        // Fetch Scans & Orders
+        let scans = [];
+        try {
+          const scansPromise = window.dbService.getUserScans(userId);
+          const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2000));
+          scans = await Promise.race([scansPromise, timeoutPromise]);
+        } catch (e) { console.warn("Scans fetch timed out or failed:", e); }
+
+        let finalScans = scans || [];
+        if (finalScans.length === 0) {
+          finalScans = [{ id: "scan_demo_1", userId: userId, brand: "Apple", model: "iPhone 12", category: "Smartphone", condition: "Excellent", price: 17000, pointsAwarded: 170, status: "Scanned", listedDate: new Date().toLocaleDateString() }];
+          localStorage.setItem('e_loop_local_scans', JSON.stringify(finalScans));
+        }
+
+        let orders = [];
+        try {
+          const { db, collection, query, where, orderBy, getDocs } = window.firebaseFirestore || {};
+          if (db && user && getDocs) {
+            const q = query(collection(db, 'orders'), where('userId', '==', user.uid));
+            const firestorePromise = getDocs(q);
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2000));
+            const querySnapshot = await Promise.race([firestorePromise, timeoutPromise]);
+            querySnapshot.forEach((doc) => orders.push(doc.data()));
+          }
+        } catch (e) { console.warn("Firestore fetch orders timed out or failed:", e); }
+
+        if (orders.length === 0) {
+          const localOrders = JSON.parse(localStorage.getItem('eloop_orders') || '[]');
+          orders = localOrders.filter(o => o.userId === userId || o.userEmail === userEmail || o.user === userName);
+        }
+
+        // Render Recent AI Scans Table
+        const scansListEl = document.getElementById('userScansList');
+        if (scansListEl) {
+          scansListEl.innerHTML = '';
+          finalScans.slice(0, 5).forEach(s => {
+            const row = `
+                <tr>
+                  <td><b>${s.brand} ${s.model}</b></td>
+                  <td><span class="status-pill sp-pending" style="background:var(--g-pale); color:var(--g-dark); border:none;">${s.category}</span></td>
+                  <td><div style="display:flex; align-items:center; gap:5px;"><div style="width:40px; height:6px; background:#eee; border-radius:10px; overflow:hidden;"><div style="width:96%; height:100%; background:var(--g-primary);"></div></div> 96%</div></td>
+                  <td>${s.listedDate || s.lastUpdate || new Date().toLocaleDateString()}</td>
+                </tr>
+              `;
+            scansListEl.innerHTML += row;
+          });
+        }
+
+        // Render My Submissions (Orders)
+        const listEl = document.getElementById('userSubmissionsList');
+        if (listEl) {
+          listEl.innerHTML = '';
+          if (orders.length === 0) {
+            listEl.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:30px; color:var(--muted);">No submissions found.</td></tr>`;
+          } else {
+            orders.forEach(sub => {
+              const statusClass = sub.status === 'Processing' ? 'processing' : (sub.status === 'Completed' ? 'completed' : 'pending');
+              const row = `
+                  <tr>
+                    <td><b>${sub.device || 'Device'}</b></td>
+                    <td>${sub.date || new Date().toLocaleDateString()}</td>
+                    <td><span style="font-weight:700; color:var(--g-primary);">${sub.value}</span></td>
+                    <td><span class="status-pill sp-${statusClass}">${sub.status || 'Pending'}</span></td>
+                  </tr>
+                `;
+              listEl.innerHTML += row;
+            });
+          }
+        }
+
+        // Stats calculations
+        const totalDevices = finalScans.length + orders.length;
+        let totalCO2 = 0;
+        finalScans.forEach(s => {
+          let w = 0.18;
+          if (s.category === 'Laptop') w = 2.1;
+          else if (s.category === 'Headphone') w = 0.25;
+          else if (s.category === 'Smartwatch') w = 0.08;
+          totalCO2 += w * 14.2;
+        });
+        orders.forEach(o => totalCO2 += 3.5);
+
+        const trees = totalCO2 / 20;
+
+        animateCounter('prof-co2', totalCO2, 1);
+        animateCounter('prof-points', points, 0);
+        animateCounter('prof-trees', trees, 1);
+        animateCounter('prof-devices', totalDevices, 0);
+
+        if (totalDevices >= 1) document.getElementById('badge-starter')?.classList.add('unlocked');
+        if (totalDevices >= 5) document.getElementById('badge-warrior')?.classList.add('unlocked');
+        if (totalCO2 >= 100) document.getElementById('badge-guardian')?.classList.add('unlocked');
+        if (points >= 500) document.getElementById('badge-champion')?.classList.add('unlocked');
+      } catch (error) {
+        console.error("Profile Rendering Error: ", error);
+      }
+    }
+
+    function initUserProfile() {
+      // 1. INSTANT LOAD: Render local/cached data immediately to prevent "Loading..." screens
+      const cachedUser = window.dbService ? window.dbService.getCurrentUser() : null;
+      renderProfileData(cachedUser);
+
+      // 2. FIREBASE SYNC: Listen for real auth state and update silently in the background
+      if (window.firebaseAuth && window.firebaseAuth.auth) {
+        window.firebaseAuth.auth.onAuthStateChanged(async (user) => {
+          if (user) {
+            await renderProfileData(user);
+          }
+        });
+      }
+    }
+
+    function animateCounter(elementId, targetValue, decimals) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+
+      const duration = 1000;
+      const startTime = performance.now();
+      const startValue = 0;
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentValue = startValue + (targetValue - startValue) * eased;
+
+        el.innerText = currentValue.toFixed(decimals);
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    document.addEventListener('DOMContentLoaded', initUserProfile);
+
+    // Splash screen hide
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => {
+            if (splash.parentNode) splash.remove();
+          }, 600);
+        }
+      }, 1000);
+    });
+  </script>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+
+</html>

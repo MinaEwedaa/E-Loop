@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — Smart E-Waste Management</title>
+  <meta name="description"
+    content="E-Loop: The most advanced electronic waste management platform. Recyle, Earn, and Save the Planet.">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script src="js/translations.js"></script>
+  <script src="js/language.js"></script>
+  <script src="js/footer-unified.js"></script>
+  <link rel="stylesheet" href="style.css">
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css"
+    rel="stylesheet">
+</head>
+
+<body>
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-logo">
+      <div class="logo-icon-large">♻️</div>
+      <h1>e-loop</h1>
+    </div>
+    <div class="splash-loader"></div>
+  </div>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+  <div id="recycling-center" class="page active">
+    <nav class="navbar">
+      <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+        <div class="logo-icon">♻️</div>
+        e-loop
+      </div>
+      <div class="nav-links">
+        <a href="index.html" data-t="home">Home</a>
+        <a href="ai-scanner.html" data-t="aiScanner">AI Scanner</a>
+        <a href="sell-device.html" data-t="sell">Sell Device</a>
+        <a href="user-profile.html" data-t="profile">My Profile</a>
+        <a href="device-tracking.html" data-t="trackDevice">Track Device</a>
+        <a href="recycling-center.html" style="color: var(--g-primary); font-weight: 700;" data-t="recycling">Recycling
+          center</a>
+        <a href="about-contact.html" data-t="about">About & Contact</a>
+        <a href="company-registration.html" data-t="forBusiness">For Business</a>
+      </div>
+      <div class="nav-actions">
+        <div class="user-auth-wrapper">
+          <button class="btn-nav-cta"
+            onclick="if(typeof openAuthModal === 'function') { openAuthModal(); } else { window.location.href='index.html?page=auth-page'; }"
+            data-t="signin">Login / Sign Up</button>
+        </div>
+        <button class="btn-lang" onclick="if(typeof toggleLanguage === 'function') toggleLanguage()"><i
+            class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+      </div>
+    </nav>
+
+    <div class="rc-premium-hero">
+      <div class="hero-badge" data-t="centersEgypt">27 Certified Centers Across Egypt</div>
+      <h1 data-t="findNearest">Find Your <em>Nearest Recycling</em> Center</h1>
+      <p data-t="dropOffSub">Drop off your e-waste at certified centers or schedule free pickup from your location</p>
+
+
+      <div class="rc-filter-pills">
+        <div class="filter-pill active" data-t="allCenters">All Centers</div>
+        <div class="filter-pill" data-t="pickupAvailable">Pickup Available</div>
+        <div class="filter-pill" data-t="dropOffOnly">Drop-off Only</div>
+        <div class="filter-pill" data-t="twentyFourSeven">24/7</div>
+      </div>
+    </div>
+
+    <div class="rc-stats-row">
+      <div class="rc-stat">
+        <h2>27</h2>
+        <p data-t="activeCentersStat">Active Centers</p>
+      </div>
+      <div class="rc-stat">
+        <h2>27</h2>
+        <p data-t="citiesCoveredStat">Cities Covered</p>
+      </div>
+      <div class="rc-stat">
+        <h2>24/7</h2>
+        <p data-t="supportAvailableStat">Support Available</p>
+      </div>
+    </div>
+
+    <div class="rc-main-grid">
+      <div class="rc-map-sidebar">
+        <div class="rc-map-header">
+          <h3 data-t="interactiveMap">Interactive Map</h3>
+          <div class="rc-map-actions">
+            <button class="map-btn"><i class="fas fa-location-arrow"></i> <span data-t="myLocation">My
+                Location</span></button>
+            <button class="map-btn"><i class="fas fa-layer-group"></i> <span data-t="viewMap">View</span></button>
+          </div>
+        </div>
+        <div id="rc-map"></div>
+      </div>
+
+      <div class="rc-listing-column">
+        <div class="rc-listing-header">
+          <h2 data-t="recyclingCentersTitle">Recycling Centers</h2>
+          <span class="count-badge">20 <span data-t="centersFound">centers found</span></span>
+        </div>
+
+        <div class="rc-cards-list">
+          <!-- Card 1 -->
+          <div class="center-card-premium"
+            data-keywords="Cairo القاهرة Nasr City مدينة نصر Maadi المعادي Zamalek الزمالك Heliopolis مصر الجديدة Downtown Cairo وسط البلد Egypt مصر"
+            data-lat="30.0444" data-lng="31.2357" onclick="map.setView([30.0444, 31.2357], 15)">
+            <div class="cc-head">
+              <div class="cc-title-row">
+                <h3 data-t="cairoCentralHub">Cairo Central Hub</h3>
+                <div class="cc-rating"><i class="fas fa-star"></i> 4.8 <span>(234 <span
+                      data-t="reviews">reviews</span>)</span></div>
+              </div>
+              <div class="cc-badge-premium pickup"><i class="fas fa-truck"></i> <span
+                  data-t="pickupAvailable">Pickup</span></div>
+            </div>
+            <div class="cc-address-box">
+              <i class="fas fa-map-marker-alt"></i>
+              <p data-t="nasrCityCairo">Nasr City, Cairo</p>
+            </div>
+            <div class="cc-tags">
+              <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="freePickup">Free Pickup</span></div>
+              <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="allDevices">All Devices</span></div>
+              <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="instantPayment">Instant Payment</span>
+              </div>
+            </div>
+            <div class="cc-footer">
+              <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu9to6">Sat-Thu: 9AM-6PM</span></div>
+              <div class="cc-actions">
+                <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                <button class="btn-cc btn-cc-outline" data-t="schedule">Schedule</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="center-card-premium"
+            data-keywords="Alexandria الإسكندرية Sidi Gaber سيدي جابر Montaza المنتزة Stanley ستانلي Miami ميامي Egypt مصر"
+            data-lat="31.2001" data-lng="29.9187" onclick="map.setView([31.2001, 29.9187], 15)">
+            <div class="cc-head">
+              <div class="cc-title-row">
+                <h3 data-t="alexCoastalCenter">Alexandria Coastal Center</h3>
+                <div class="cc-rating"><i class="fas fa-star"></i> 4.6 <span>(189 <span
+                      data-t="reviews">reviews</span>)</span></div>
+              </div>
+              <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                  data-t="dropOffOnly">Drop-off</span></div>
+            </div>
+            <div class="cc-address-box">
+              <i class="fas fa-map-marker-alt"></i>
+              <p data-t="sidiGaberAlex">Sidi Gaber, Alexandria</p>
+            </div>
+            <div class="cc-tags">
+              <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span></div>
+              <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="expertStaff">Expert Staff</span></div>
+              <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+            </div>
+            <div class="cc-footer">
+              <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="daily8to8">Daily: 8AM-8PM</span></div>
+              <div class="cc-actions">
+                <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="center-card-premium"
+            data-keywords="Giza الجيزة Pyramids Road طريق الأهرامات Dokki الدقي Agouza العجوزة Egypt مصر"
+            data-lat="30.0131" data-lng="31.2089" onclick="map.setView([30.0131, 31.2089], 15)">
+            <div class="cc-head">
+              <div class="cc-title-row">
+                <div class="cc-title-row">
+                  <h3 data-t="gizaFacility">Giza 24/7 Facility</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.9 <span>(412 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium pickup"><i class="fas fa-bolt"></i> <span
+                    data-t="twentyFourSeven">24/7</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="pyramidsRoadGiza">Pyramids Road, Giza</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="alwaysOpen">Always Open</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="emergencyService">Emergency
+                    Service</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="largeCapacity">Large Capacity</span>
+                </div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="daily24h">24 Hours Daily</span></div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline"
+                    style="background:#fee2e2; border-color:#ef4444; color:#ef4444;"><i
+                      class="fas fa-exclamation-triangle"></i> <span data-t="emergency">Emergency</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="center-card-premium" data-keywords="Port Said بورسعيد Egypt مصر" data-lat="31.2653"
+              data-lng="32.3019" onclick="map.setView([31.2653, 32.3019], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="portSaidGreen">Port Said Green Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.5 <span>(98 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="portSaidEgypt">Port Said, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="coastalArea">Coastal Area</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu9to5">Sat-Thu: 9AM-5PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="center-card-premium" data-keywords="Suez السويس Egypt مصر" data-lat="29.9668" data-lng="32.5498"
+              onclick="map.setView([29.9668, 32.5498], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="suezHub">Suez Recycling Hub</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.7 <span>(156 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium pickup"><i class="fas fa-truck"></i> <span
+                    data-t="pickupAvailable">Pickup</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="suezEgypt">Suez, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="freePickup">Free Pickup</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="industrialArea">Industrial Area</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="instantPayment">Instant Payment</span>
+                </div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="daily8to6">Daily: 8AM-6PM</span></div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="schedule">Schedule</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="center-card-premium" data-keywords="Ismailia الإسماعيلية Egypt مصر" data-lat="30.5965"
+              data-lng="32.2715" onclick="map.setView([30.5965, 32.2715], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="ismailiaEco">Ismailia Eco Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.4 <span>(87 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="ismailiaEgypt">Ismailia, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="expertStaff">Expert Staff</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu9to5">Sat-Thu: 9AM-5PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 7 -->
+            <div class="center-card-premium" data-keywords="Mansoura المنصورة Egypt مصر" data-lat="31.0409"
+              data-lng="31.3785" onclick="map.setView([31.0409, 31.3785], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="mansouraHub">Mansoura Green Hub</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.6 <span>(124 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium pickup"><i class="fas fa-truck"></i> <span
+                    data-t="pickupAvailable">Pickup</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="mansouraEgypt">Mansoura, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="freePickup">Free Pickup</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="universityArea">University Area</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="instantPayment">Instant Payment</span>
+                </div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="daily9to7">Daily: 9AM-7PM</span></div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="schedule">Schedule</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 8 -->
+            <div class="center-card-premium" data-keywords="Tanta طنطا Egypt مصر" data-lat="30.7865" data-lng="31.0004"
+              onclick="map.setView([30.7865, 31.0004], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="tantaCenter">Tanta Recycling Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.3 <span>(95 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="tantaEgypt">Tanta, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="localService">Local Service</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu8to4">Sat-Thu: 8AM-4PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 9 -->
+            <div class="center-card-premium"
+              data-keywords="Aswan أسوان Abu Simbel أبو سمبل Edfu إدفو Kom كوم أمبو Philae فيلة Egypt مصر"
+              data-lat="24.0889" data-lng="32.8998" onclick="map.setView([24.0889, 32.8998], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="aswanEco">Aswan Eco Hub</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.4 <span>(67 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="aswanEgypt">Aswan, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="touristArea">Tourist Area</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="nileSide">Nile Side</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="daily9to5">Daily: 9AM-5PM</span></div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 10 -->
+            <div class="center-card-premium" data-keywords="Asyut أسيوط Egypt مصر" data-lat="27.1809" data-lng="31.1837"
+              onclick="map.setView([27.1809, 31.1837], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="asyutGreen">Asyut Green Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.2 <span>(54 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium pickup"><i class="fas fa-truck"></i> <span
+                    data-t="pickupAvailable">Pickup</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="asyutEgypt">Asyut, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="freePickup">Free Pickup</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="universityCity">University City</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="instantPayment">Instant Payment</span>
+                </div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu8to4">Sat-Thu: 8AM-4PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="schedule">Schedule</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 11 -->
+            <div class="center-card-premium" data-keywords="Damanhur دمنهور Beheira البحيرة Egypt مصر"
+              data-lat="31.0364" data-lng="30.4682" onclick="map.setView([31.0364, 30.4682], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="damanhurCenter">Damanhur Recycling Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.1 <span>(43 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="damanhurEgypt">Damanhur, Beheira, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="localService">Local Service</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu9to5">Sat-Thu: 9AM-5PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 12: Beni Suef -->
+            <div class="center-card-premium" data-keywords="Beni Suef بني سويف Egypt مصر" data-lat="29.0746"
+              data-lng="31.0979" onclick="map.setView([29.0746, 31.0979], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="beniSuefCenter">Beni Suef Recycling Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.0 <span>(38 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium pickup"><i class="fas fa-truck"></i> <span
+                    data-t="pickupAvailable">Pickup</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="beniSuefEgypt">Beni Suef, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="freePickup">Free Pickup</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="agriculturalArea">Agricultural
+                    Area</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="instantPayment">Instant Payment</span>
+                </div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu8to4">Sat-Thu: 8AM-4PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="schedule">Schedule</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 13: Damietta -->
+            <div class="center-card-premium" data-keywords="Damietta دمياط Ras El Bar رأس البر Egypt مصر"
+              data-lat="31.4175" data-lng="31.8144" onclick="map.setView([31.4175, 31.8144], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="damiettaGreenHub">Damietta Green Hub</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.3 <span>(52 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="damiettaEgypt">Damietta, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="coastalCity">Coastal City</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="daily9to6">Daily: 9AM-6PM</span></div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 14: Fayoum -->
+            <div class="center-card-premium" data-keywords="Fayoum الفيوم Egypt مصر" data-lat="29.3084"
+              data-lng="30.8428" onclick="map.setView([29.3084, 30.8428], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="fayoumCenter">Fayoum Recycling Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.1 <span>(41 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium pickup"><i class="fas fa-truck"></i> <span
+                    data-t="pickupAvailable">Pickup</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="fayoumEgypt">Fayoum, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="freePickup">Free Pickup</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="oasisArea">Oasis Area</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="instantPayment">Instant Payment</span>
+                </div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu8to4">Sat-Thu: 8AM-4PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="schedule">Schedule</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 15: Kafr El Sheikh -->
+            <div class="center-card-premium" data-keywords="Kafr El Sheikh كفر الشيخ Egypt مصر" data-lat="31.1107"
+              data-lng="30.9388" onclick="map.setView([31.1107, 30.9388], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="kafrElSheikhHub">Kafr El Sheikh Eco Hub</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.0 <span>(36 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="kafrElSheikhEgypt">Kafr El Sheikh, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="agriculturalHub">Agricultural Hub</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu9to5">Sat-Thu: 9AM-5PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 16: Luxor -->
+            <div class="center-card-premium" data-keywords="Luxor الأقصر Egypt مصر" data-lat="25.6872"
+              data-lng="32.6396" onclick="map.setView([25.6872, 32.6396], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="luxorHeritageCenter">Luxor Heritage Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.5 <span>(89 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium pickup"><i class="fas fa-truck"></i> <span
+                    data-t="pickupAvailable">Pickup</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="luxorEgypt">Luxor, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="touristDestination">Tourist
+                    Destination</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="freePickup">Free Pickup</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="instantPayment">Instant Payment</span>
+                </div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="daily8to6">Daily: 8AM-6PM</span></div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="schedule">Schedule</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 17: Matruh -->
+            <div class="center-card-premium" data-keywords="Matruh مطروح Egypt مصر" data-lat="31.3543"
+              data-lng="27.2373" onclick="map.setView([31.3543, 27.2373], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="matruhCoastalHub">Matruh Coastal Hub</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.2 <span>(47 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="matruhEgypt">Matruh, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="beachArea">Beach Area</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu9to5">Sat-Thu: 9AM-5PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 18: Minya -->
+            <div class="center-card-premium" data-keywords="Minya المنيا Egypt مصر" data-lat="28.0937"
+              data-lng="30.7505" onclick="map.setView([28.0937, 30.7505], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="minyaCenter">Minya Recycling Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.1 <span>(39 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium pickup"><i class="fas fa-truck"></i> <span
+                    data-t="pickupAvailable">Pickup</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="minyaEgypt">Minya, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="freePickup">Free Pickup</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="nileValley">Nile Valley</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="instantPayment">Instant Payment</span>
+                </div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu8to4">Sat-Thu: 8AM-4PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="schedule">Schedule</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 19: Qena -->
+            <div class="center-card-premium" data-keywords="Qena قنا Egypt مصر" data-lat="26.1551" data-lng="32.7160"
+              onclick="map.setView([26.1551, 32.7160], 15)">
+              <div class="cc-head">
+                <div class="cc-title-row">
+                  <h3 data-t="qenaEcoCenter">Qena Eco Center</h3>
+                  <div class="cc-rating"><i class="fas fa-star"></i> 4.0 <span>(34 <span
+                        data-t="reviews">reviews</span>)</span></div>
+                </div>
+                <div class="cc-badge-premium dropoff"><i class="fas fa-box"></i> <span
+                    data-t="dropOffOnly">Drop-off</span></div>
+              </div>
+              <div class="cc-address-box">
+                <i class="fas fa-map-marker-alt"></i>
+                <p data-t="qenaEgypt">Qena, Egypt</p>
+              </div>
+              <div class="cc-tags">
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="upperEgypt">Upper Egypt</span></div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="walkInWelcome">Walk-in Welcome</span>
+                </div>
+                <div class="cc-tag"><i class="fas fa-check"></i> <span data-t="quickProcess">Quick Process</span></div>
+              </div>
+              <div class="cc-footer">
+                <div class="cc-hours"><i class="far fa-clock"></i> <span data-t="satThu9to5">Sat-Thu: 9AM-5PM</span>
+                </div>
+                <div class="cc-actions">
+                  <button class="btn-cc btn-cc-primary" data-t="contact">Contact</button>
+                  <button class="btn-cc btn-cc-outline" data-t="centerDetails">Details</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- FOOTER -->
+      <footer class="footer">
+        <!-- Content injected by js/footer-unified.js -->
+      </footer>
+
+    </div>
+    <div id="notification-toast"></div>
+    <!-- Firebase Compat Scripts for local file:// support -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <script src="js/firebase-loader.js"></script>
+    <script src="shared.js"></script>
+    <script src="shared-nav.js"></script>
+
+    <script>
+      // Force splash screen to hide even if external JS fails (especially for file:// protocol)
+      document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          const splash = document.getElementById('splash-screen');
+          if (splash) {
+            splash.classList.add('hidden');
+            setTimeout(() => { splash.remove(); document.body.style.overflow = ''; }, 600);
+          }
+        }, 2000);
+      });
+    </script>
+
+
+    <script>
+      // Emergency splash hide for file:// and slow loads
+      document.addEventListener('DOMContentLoaded', () => {
+        console.log("DOM Loaded - starting splash timer");
+        setTimeout(() => {
+          const splash = document.getElementById('splash-screen');
+          if (splash) {
+            splash.classList.add('hidden');
+            setTimeout(() => {
+              if (splash.parentNode) splash.remove();
+              document.body.style.overflow = '';
+            }, 600);
+          }
+        }, 2000);
+      });
+    </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const filters = document.querySelectorAll('.filter-pill');
+        const cards = document.querySelectorAll('.center-card-premium');
+
+        filters.forEach(filter => {
+          filter.addEventListener('click', () => {
+            // Update active state
+            filters.forEach(f => f.classList.remove('active'));
+            filter.classList.add('active');
+
+            const type = filter.getAttribute('data-t');
+
+            cards.forEach(card => {
+              const isPickup = card.querySelector('.cc-badge-premium.pickup');
+              const isDropoff = card.querySelector('.cc-badge-premium.dropoff');
+              const is247 = card.querySelector('.cc-badge-premium i.fa-bolt') || card.innerHTML.includes('24/7');
+
+              if (type === 'allCenters') {
+                card.style.display = 'block';
+              } else if (type === 'pickupAvailable') {
+                card.style.display = isPickup ? 'block' : 'none';
+              } else if (type === 'dropOffOnly') {
+                card.style.display = isDropoff ? 'block' : 'none';
+              } else if (type === 'twentyFourSeven') {
+                card.style.display = is247 ? 'block' : 'none';
+              }
+            });
+
+            // Update count
+            const visibleCount = Array.from(cards).filter(c => c.style.display !== 'none').length;
+            const countBadge = document.querySelector('.count-badge');
+            if (countBadge) {
+              const currentLang = localStorage.getItem('language') || 'ar';
+              const centersText = translations[currentLang]?.centersFound || 'centers found';
+              countBadge.innerHTML = `${visibleCount} <span>${centersText}</span>`;
+            }
+          });
+        });
+      });
+    </script>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+
+</html>

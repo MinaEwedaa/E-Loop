@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — Smart E-Waste Management</title>
+  <meta name="description"
+    content="E-Loop: The most advanced electronic waste management platform. Recyle, Earn, and Save the Planet.">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script src="js/translations.js"></script>
+  <script src="js/language.js"></script>
+  <script src="js/device-database.js"></script>
+  <link rel="stylesheet" href="style.css">
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css" rel="stylesheet">
+</head>
+
+<body>
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-logo">
+      <div class="logo-icon-large">♻️</div>
+      <h1>e-loop</h1>
+    </div>
+    <div class="splash-loader"></div>
+  </div>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+  <div id="sell-device" class="page active" style="min-height: 100vh; background: var(--bg);">
+    <nav class="navbar">
+      <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+        <div class="logo-icon">♻️</div>
+        e-loop
+      </div>
+      <div class="nav-links">
+        <a href="index.html" data-t="home">Home</a>
+        <a href="ai-scanner.html" data-t="aiScanner">AI Scanner</a>
+        <a href="sell-device.html" style="color: var(--g-primary); font-weight: 700;" data-t="sell">Sell Device</a>
+        <a href="user-profile.html" data-t="profile">My Profile</a>
+        <a href="device-tracking.html" data-t="trackDevice">Track Device</a>
+        <a href="recycling-center.html" data-t="recycling">Recycling center</a>
+        <a href="about-contact.html" data-t="about">About & Contact</a>
+        <a href="company-registration.html" data-t="forBusiness">For Business</a>
+      </div>
+      <div class="nav-actions">
+        <div class="user-auth-wrapper">
+          <button class="btn-nav-cta"
+            onclick="if(typeof openAuthModal === 'function') { openAuthModal(); } else { window.location.href='index.html?page=auth-page'; }"
+            data-t="signin">Login / Sign Up</button>
+        </div>
+        <button class="btn-lang" onclick="if(typeof toggleLanguage === 'function') toggleLanguage()"><i
+            class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+      </div>
+    </nav>
+
+    <div class="sell-wizard" style="flex: 1; padding: 40px 20px; width: 100%;">
+      <!-- PROGRESS WIZARD -->
+      <div class="wizard-header">
+        <div class="progress-rail">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="wizard-steps">
+          <div class="w-step active">
+            <div class="w-icon">1</div>
+            <div class="w-label" data-t="step1">Scan Device</div>
+          </div>
+          <div class="w-step">
+            <div class="w-icon">2</div>
+            <div class="w-label" data-t="step2">Device Details</div>
+          </div>
+          <div class="w-step">
+            <div class="w-icon">3</div>
+            <div class="w-label" data-t="step3">Price Estimation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WIZARD CONTENT BOX -->
+      <div class="wizard-content">
+
+        <!-- STEP 1: SCAN -->
+        <div id="sell-step-1" class="wizard-view active">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <h2 class="ws-title" data-t="sellYourDevice"><span style="color:var(--g-primary);">Sell</span> Your Device
+              </h2>
+              <p class="ws-sub" data-t="sellYourDeviceSub">Enter your device details to get an instant price estimate
+              </p>
+            </div>
+            <img src="recycle_phone_leaves.png" class="float-anim"
+              style="height:170px; object-fit:contain; margin-top:-40px; margin-right: 20px;">
+          </div>
+
+          <div style="margin-top:30px; display:flex; flex-direction:column; align-items:center; gap:20px;">
+            <h4 style="font-weight:800; font-size:1.2rem; margin-bottom:0; color:var(--g-dark);" data-t="readyToSell">Ready to Sell Your
+              Device?</h4>
+            <p style="font-size:0.9rem; color:var(--muted); margin:0;" data-t="followSteps">Follow our simple steps to get an instant
+              valuation.</p>
+            <div style="display:flex; justify-content:center; width:100%; max-width:500px;">
+              <div class="manual-box" onclick="checkSubscriptionBeforeSell()"
+                style="flex:1; cursor:pointer; border: 2px solid var(--g-primary); background: linear-gradient(135deg, #f0f7f0, #ffffff); text-align: center; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+                <span style="font-size:3.5rem; margin-bottom:15px; display:block;">📝</span>
+                <strong style="font-size:1.5rem; color:var(--g-dark);" data-t="manualEntry">Enter Details
+                  Manually</strong>
+                <p style="font-size:0.95rem; color:var(--muted); margin:12px 0 0;" data-t="manualEntryDesc">Tell us
+                  about your device — brand, model, and condition.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: DETAILS -->
+        <div id="sell-step-2" class="wizard-view">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <h2 class="ws-title"><span style="font-size: 1.2rem; color:var(--muted); font-weight:600;"
+                  data-t="detailsTitle">Your Device
+                  Details</span><br><span data-t="fillInfo">Fill in the information.</span></h2>
+            </div>
+            <img src="recycle_phone_leaves.png" class="float-anim"
+              style="height:140px; object-fit:contain; margin-top:-30px; opacity:0.9; margin-right: 20px;">
+          </div>
+
+          <div style="max-width: 600px;">
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 20px;">
+              <div class="form-group">
+                <label data-t="deviceType">Device Type</label>
+                <select id="w-type" style="background:var(--bg);" onchange="updateBrandDropdown()">
+                  <option value="" data-t="selectCategory">Select Category...</option>
+                  <option value="smartphone" data-t="catSmartphone">📱 Smartphone</option>
+                  <option value="laptop" data-t="catLaptop">💻 Laptop</option>
+                  <option value="tablet" data-t="catTablet">📱 Tablet</option>
+                  <option value="headphones" data-t="catHeadphones">🎧 Headphones</option>
+                  <option value="smartwatch" data-t="catSmartwatch">⌚ Smartwatch</option>
+                  <option value="gaming" data-t="catGaming">🎮 Gaming</option>
+                  <option value="desktop" data-t="catDesktop">🖥️ Desktop PC</option>
+                  <option value="camera" data-t="catCamera">📷 Camera & Optics</option>
+                  <option value="printer" data-t="catPrinter">🖨️ Printers & Scanners</option>
+                  <option value="network" data-t="catNetwork">🌐 Network & Routers</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-t="brand">Brand</label>
+                <select id="w-brand" style="background:var(--bg);" onchange="updateModelDropdown()">
+                  <option value="" data-t="selectBrand">Select Category first...</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-t="exactModel">Model</label>
+              <select id="w-model" style="background:var(--bg);">
+                <option value="" data-t="selectModel">Select Brand first...</option>
+              </select>
+            </div>
+
+            <div style="margin:25px 0 15px;">
+              <label
+                style="font-size:0.8rem; font-weight:700; color:var(--muted); margin-bottom:10px; display:block;" data-t="deviceCondition">Device
+                Condition</label>
+              <div class="radio-cards">
+                <div class="r-card active" onclick="selectCondition(this)">
+                  <div class="r-card-title" data-t="condExcellent">Excellent</div>
+                  <div class="r-card-sub" data-t="condExcellentDesc">Like new</div>
+                </div>
+                <div class="r-card" onclick="selectCondition(this)">
+                  <div class="r-card-title" data-t="condGood">Good</div>
+                  <div class="r-card-sub" data-t="condGoodDesc">Minor wear</div>
+                </div>
+                <div class="r-card" onclick="selectCondition(this)">
+                  <div class="r-card-title" data-t="condFair">Fair</div>
+                  <div class="r-card-sub" data-t="condFairDesc">Scratches</div>
+                </div>
+                <div class="r-card" onclick="selectCondition(this)">
+                  <div class="r-card-title" data-t="condBroken">Broken</div>
+                  <div class="r-card-sub" data-t="condBrokenDesc">Cracked</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="width: 50%;">
+              <label data-t="yearOfPurchase">Year of Purchase</label>
+              <select id="w-year" style="background:var(--bg);">
+                <option>2024</option>
+                <option>2023</option>
+                <option>2022</option>
+                <option>2021</option>
+                <option>2020</option>
+                <option>Older</option>
+              </select>
+            </div>
+
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 20px;">
+              <div class="form-group">
+                <label data-t="storage">Storage (GB/TB)</label>
+                <input type="text" id="w-storage" placeholder="e.g. 256GB" style="background:var(--bg);">
+              </div>
+              <div class="form-group">
+                <label data-t="ram">RAM (GB)</label>
+                <input type="text" id="w-ram" placeholder="e.g. 8GB" style="background:var(--bg);">
+              </div>
+            </div>
+
+            <div class="form-group">
+               <label data-t="askingPrice">Asking Price (EGP)</label>
+               <input type="number" id="w-asking-price" placeholder="Enter your desired price" style="background:var(--bg); font-weight:700; color:var(--g-primary);">
+            </div>
+
+            <div class="form-group">
+               <label data-t="description">Device Description</label>
+               <textarea id="w-description" placeholder="Briefly describe your device's state..." style="background:var(--bg); width:100%; border:1px solid var(--border); border-radius:10px; padding:10px; min-height:80px;"></textarea>
+            </div>
+
+            <div style="margin:20px 0;">
+              <label style="font-size:0.8rem; font-weight:700; color:var(--muted); margin-bottom:10px; display:block;"
+                data-t="devImages">Device
+                Images</label>
+              <div style="display:flex; gap:15px; margin-bottom:10px;">
+                <div class="up-box" id="up-box-1" onclick="document.getElementById('file-1').click()" data-t="upFront">+
+                  Upload Front
+                </div>
+                <div class="up-box" id="up-box-2" onclick="document.getElementById('file-2').click()" data-t="upBack">+
+                  Upload Back
+                </div>
+                <div class="up-box" id="up-box-3" onclick="document.getElementById('file-3').click()" data-t="upAdd">+
+                  Additional
+                  details</div>
+
+                <input type="file" id="file-1" hidden accept="image/*" onchange="previewImage(this, 'up-box-1')">
+                <input type="file" id="file-2" hidden accept="image/*" onchange="previewImage(this, 'up-box-2')">
+                <input type="file" id="file-3" hidden accept="image/*" onchange="previewImage(this, 'up-box-3')">
+              </div>
+              <p style="font-size:0.75rem; color:var(--muted);" data-t="uploadTip">Tip: Upload clear photos for a more accurate price
+                estimate.</p>
+            </div>
+
+            <div style="text-align:right;">
+              <button class="btn-cta-accent btn-wizard-green" style="padding:12px 30px; font-size:1rem;"
+                onclick="nextSellStep(3)" data-t="submitDevice">Submit Device</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: PRICE -->
+        <div id="sell-step-3" class="wizard-view">
+          <div class="price-est">
+            <svg class="success-svg" viewBox="0 0 52 52">
+              <circle class="success-circle" cx="26" cy="26" r="25" fill="none" />
+              <path class="success-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+            </svg>
+            <div
+              style="display:inline-flex; align-items:center; gap:8px; padding:6px 14px; color:#166534; font-weight:800; font-size:1.1rem; border-radius:20px; margin-bottom:30px; margin-top:10px;"
+              data-t="submitSuccess">
+              Your Device Details Submitted Successfully!
+            </div>
+
+            <h3
+              style="font-size:1.1rem; font-weight:800; color:var(--g-dark); padding-top:20px; border-top:1px solid var(--border);"
+              data-t="estPrice">
+              Estimated Price</h3>
+            <div class="pe-val" id="animatedPrice">0 EGP</div>
+
+            <div class="pe-actions">
+              <button class="btn-cta-accent btn-wizard-green" style="border:none; padding:12px 24px;"
+                onclick="submitWizardOrder('Accept')" data-t="acceptOffer">✔ï¸ Accept Offer</button>
+              <button class="btn-ghost" style="padding:12px 24px; color:#16a34a; border-color:#16a34a; font-weight:800;"
+                onclick="submitWizardOrder('Recycle')" data-t="sendToRecycle">♻ï¸ Send To Recycling</button>
+
+            </div>
+          </div>
+
+          <div
+            style="display:flex; align-items:center; justify-content:space-between; margin-top:40px; border-top:1px solid var(--border); padding-top:20px;">
+            <div style="max-width:400px;">
+              <h3 style="font-weight:900; font-size:1.5rem; margin-bottom:5px; color:var(--g-dark);" data-t="smarterWay">Smarter Way To
+                Manage <span style="color:#16a34a;">Your Devices</span></h3>
+              <p style="font-size:0.9rem; color:var(--muted);" data-t="smarterWaySub">Sell, recycle, and make an impact on the environment.</p>
+            </div>
+            <img src="phone_coins_rewards.png" class="float-anim"
+              style="height:200px; filter:drop-shadow(0 15px 30px rgba(0,0,0,0.15)); margin-top:-30px;">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-logo">
+            <div class="logo-icon">♻️</div> e-loop
+          </div>
+          <p class="footer-brand-desc">Egypt's first AI-powered e-waste management platform — connecting users with
+            certified recycling companies for a greener tomorrow.</p>
+          <div class="footer-social">
+            <a href="https://x.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn">𝕏</a>
+            
+            <a href="https://www.facebook.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+            
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 data-t="platform">Platform</h4>
+          <ul>
+            <li><a href="landing.html" data-t="howLabel">How It Works</a></li>
+            <li><a href="sell-device.html" data-t="smartPricing">AI Pricing</a></li>
+            <li><a href="recycling-center.html" data-t="recycling">Drop-off Map</a></li>
+            <li><a href="landing.html" data-t="earnRewards">Rewards</a></li>
+            <li><a href="device-tracking.html">Order Tracking</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-t="company">Company</h4>
+          <ul>
+            <li><a href="about-contact.html">About E-Loop</a></li>
+            <li><a href="landing.html">Our Partners</a></li>
+            <li><a href="landing.html">Careers</a></li>
+            <li><a href="landing.html">Press & Media</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-t="support">Support</h4>
+          <ul>
+            <li><a href="about-contact.html">Help Center</a></li>
+            <li><a href="about-contact.html" data-t="about">Contact Us</a></li>
+            <li><a href="landing.html">Privacy Policy</a></li>
+            <li><a href="landing.html">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 E-Loop</p>
+
+        <p>Made with 💚 for a greener Egypt</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SIMPLE SUBSCRIPTION MODAL -->
+  <div id="subscriptionModal" class="subscription-modal-overlay">
+    <div class="subscription-modal-content">
+      <button class="modal-close-btn" onclick="closeSubscriptionModal()">✖</button>
+
+      <div class="modal-header">
+        <h2 data-t="subTitle">Choose your service plan</h2>
+        <p data-t="subDesc">Select the subscription that fits your recycling needs. Unlock premium features, priority pickups, and exclusive rewards.</p>
+      </div>
+
+      <div class="pricing-plans">
+        <div class="plan-card">
+          <h3 data-t="planBasic">Basic</h3>
+          <div class="plan-price"><span class="currency">$</span><span class="amount">5</span><span class="period">/mo</span></div>
+          <ul>
+            <li data-t="planBasicF1">Standard e-waste pickups (up to 2/month)</li>
+            <li data-t="planBasicF2">Basic reward points</li>
+            <li data-t="planBasicF3">Access to community drop-off maps</li>
+            <li data-t="planBasicF4">Email support</li>
+          </ul>
+          <button onclick="selectPlan('basic')" data-t="btnGetStarted">Get Started</button>
+        </div>
+
+        <div class="plan-card featured">
+          <div class="top-badge" data-t="mostPopular">MOST POPULAR</div>
+          <h3 data-t="planPro">Pro</h3>
+          <div class="plan-price"><span class="currency">$</span><span class="amount">10</span><span class="period">/mo</span></div>
+          <ul>
+            <li data-t="planProF1">Unlimited e-waste pickups</li>
+            <li data-t="planProF2">2x reward points multiplier</li>
+            <li data-t="planProF3">Real-time AI scanning for immediate valuations</li>
+            <li data-t="planProF4">Priority customer support</li>
+            <li data-t="planProF5">Detailed recycling impact reports</li>
+          </ul>
+          <button onclick="selectPlan('pro')" data-t="btnChoosePro">Choose Pro</button>
+        </div>
+
+        <div class="plan-card">
+          <h3 data-t="planPremium">Premium</h3>
+          <div class="plan-price"><span class="currency">$</span><span class="amount">20</span><span class="period">/mo</span></div>
+          <ul>
+            <li data-t="planPremF1">All Pro features included</li>
+            <li data-t="planPremF2">Dedicated account manager</li>
+            <li data-t="planPremF3">Business-grade recycling certificates</li>
+            <li data-t="planPremF4">Bulk pickup scheduling</li>
+            <li data-t="planPremF5">5x reward points multiplier</li>
+          </ul>
+          <button onclick="selectPlan('premium')" data-t="btnGoPremium">Go Premium</button>
+        </div>
+      </div>
+
+      <div class="alternative-action">
+        <p><button class="text-link" onclick="closeSubscriptionModal(); window.location.href='index.html';" data-t="backHome">Back To Home Page</button></p>
+      </div>
+    </div>
+  </div>
+  <div id="notification-toast"></div>
+  <script src="js/firebase-loader.js"></script>
+  <script src="shared.js"></script>
+  <script src="shared-nav.js"></script>
+
+  <script>
+    // Force splash screen to hide even if external JS fails (especially for file:// protocol)
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => { splash.remove(); document.body.style.overflow = ''; }, 600);
+        }
+      }, 2000);
+    });
+  </script>
+
+
+
+
+  <script>
+    // ============================================
+    // DYNAMIC DROPDOWNS LOGIC
+    // ============================================
+    window.updateBrandDropdown = function() {
+      const type = document.getElementById('w-type').value;
+      const brandSelect = document.getElementById('w-brand');
+      const modelSelect = document.getElementById('w-model');
+      
+      brandSelect.innerHTML = '<option value="">Select Brand...</option>';
+      modelSelect.innerHTML = '<option value="">Select Brand first...</option>';
+      
+      if (!type || !window.getBrandsForCategory) return;
+      
+      const brands = window.getBrandsForCategory(type);
+      brands.forEach(brand => {
+        const opt = document.createElement('option');
+        opt.value = brand;
+        opt.textContent = brand;
+        brandSelect.appendChild(opt);
+      });
+    }
+
+    window.updateModelDropdown = function() {
+      const type = document.getElementById('w-type').value;
+      const brand = document.getElementById('w-brand').value;
+      const modelSelect = document.getElementById('w-model');
+      
+      modelSelect.innerHTML = '<option value="">Select Model...</option>';
+      
+      if (!type || !brand || !window.getModelsForBrand) return;
+      
+      const models = window.getModelsForBrand(type, brand);
+      models.forEach(model => {
+        const info = window.deviceDatabase[model];
+        const opt = document.createElement('option');
+        opt.value = model;
+        opt.textContent = `${model} (Base: ${info.baseValue.toLocaleString()} EGP)`;
+        modelSelect.appendChild(opt);
+      });
+    }
+
+    // Emergency splash hide for file:// and slow loads
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log("DOM Loaded - starting splash timer");
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => {
+            if (splash.parentNode) splash.remove();
+            document.body.style.overflow = '';
+          }, 600);
+        }
+      }, 2000);
+    });
+  </script>
+
+  <script>
+    // Auto-trigger subscription modal on page load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        if (typeof window.checkSubscriptionBeforeSell === 'function') {
+          window.checkSubscriptionBeforeSell();
+        }
+      }, 1500); // Small delay to allow splash screen to fade out
+    });
+
+    // Standalone Functions to ensure it works even if shared.js (module) fails to load locally
+    window.checkSubscriptionBeforeSell = function () {
+      const modal = document.getElementById('subscriptionModal');
+      if (modal) modal.classList.add('active');
+    };
+
+    window.closeSubscriptionModal = function () {
+      const modal = document.getElementById('subscriptionModal');
+      if (modal) modal.classList.remove('active');
+    };
+
+    window.selectPlan = function (planType) {
+      window.closeSubscriptionModal();
+      localStorage.setItem('selectedPlan', planType);
+      window.nextSellStep(2);
+    };
+
+    window.selectedFiles = {};
+
+    window.nextSellStep = async function (step) {
+      // If moving to step 3, we need to handle data submission/calculation
+      if (step === 3) {
+        const type = document.getElementById('w-type').value;
+        const brand = document.getElementById('w-brand').value;
+        const model = document.getElementById('w-model').value;
+        const year = document.getElementById('w-year').value;
+        const condition = document.querySelector('.r-card.active')?.innerText.split('\n')[0] || 'Good';
+
+        if (!model) {
+           alert("Please select your device model first.");
+           return;
+        }
+
+        let baseValue = window.deviceDatabase?.[model]?.baseValue || 2000;
+        const multiplier = condition === 'Excellent' ? 1.0 : condition === 'Good' ? 0.85 : condition === 'Fair' ? 0.6 : 0.3;
+        
+        // Use user's asking price if provided, otherwise use AI estimate
+        const userPrice = document.getElementById('w-asking-price').value;
+        window.currentEstimatedPrice = userPrice ? parseInt(userPrice) : Math.floor(baseValue * multiplier);
+
+        // Show loading state if needed
+        // For now just proceed
+      }
+
+      document.querySelectorAll('.wizard-view').forEach(el => el.classList.remove('active'));
+      const stepView = document.getElementById('sell-step-' + step);
+      if (stepView) stepView.classList.add('active');
+
+      const fill = document.getElementById('progressFill');
+      if (step === 1 && fill) fill.style.width = '0%';
+      if (step === 2 && fill) fill.style.width = '50%';
+      if (step === 3 && fill) {
+        fill.style.width = '100%';
+        const priceEl = document.getElementById('animatedPrice');
+        if (priceEl) {
+          priceEl.innerText = '0 EGP';
+          const targetPrice = window.currentEstimatedPrice || 2500;
+          let startPrice = 0;
+          const duration = 1200;
+          const interval = 30;
+          const stepValue = Math.max(1, Math.floor(targetPrice / (duration / interval)));
+          const timer = setInterval(() => {
+            startPrice += stepValue;
+            if (startPrice >= targetPrice) {
+              startPrice = targetPrice;
+              clearInterval(timer);
+            }
+            priceEl.innerText = startPrice.toLocaleString() + ' EGP';
+          }, interval);
+        }
+      }
+
+      const wSteps = document.querySelectorAll('.w-step');
+      wSteps.forEach((st, idx) => {
+        st.classList.remove('active', 'completed');
+        if (idx + 1 < step) st.classList.add('completed');
+        else if (idx + 1 === step) st.classList.add('active');
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.selectCondition = function (btn) {
+      document.querySelectorAll('.r-card').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+
+    window.previewImage = function (input, boxId) {
+      const box = document.getElementById(boxId);
+      if (input.files && input.files[0]) {
+        window.selectedFiles[boxId] = input.files[0];
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          box.style.backgroundImage = `url(${e.target.result})`;
+          box.style.backgroundSize = 'cover';
+          box.style.backgroundPosition = 'center';
+          box.classList.add('has-img');
+          box.innerHTML = ''; // Hide the text
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    };
+
+    window.submitWizardOrder = async function (type) {
+      const auth = window.firebaseAuth?.auth;
+      const user = auth?.currentUser;
+      const isLoggedLocal = localStorage.getItem('userLogged') === 'true';
+
+      // Fallback: If Firebase user is null but localStorage says we are logged in (Mock mode)
+      if (!user && !isLoggedLocal) {
+        alert("Please log in to submit your request.");
+        window.switchPage('auth-page');
+        return;
+      }
+
+      const btn = event.currentTarget || event.target;
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+      try {
+        const db = window.firebaseFirestore?.db;
+        const storage = window.firebaseStorage?.storage;
+        const { collection, addDoc, serverTimestamp } = window.firebaseFirestore || {};
+        const { ref, uploadBytes, getDownloadURL } = window.firebaseStorage || {};
+
+        // Prepare Order Data
+        const orderId = '#EL-' + Math.floor(1000 + Math.random() * 9000);
+        const date = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const displayName = user ? (user.displayName || (user.email ? user.email.split('@')[0] : 'Eco User')) : (localStorage.getItem('userName') || 'Eco Warrior');
+        const userEmail = user ? (user.email || 'user@eloop.com') : (localStorage.getItem('userEmail') || 'guest@eloop.com');
+        const uid = user ? user.uid : 'mock-user-id';
+
+        // 1. Upload Images (Only if real storage is available and files exist)
+        const imageUrls = {};
+        if (storage && uploadBytes && Object.keys(window.selectedFiles).length > 0) {
+          for (const [key, file] of Object.entries(window.selectedFiles)) {
+             try {
+               const fileRef = ref(storage, `submissions/${uid}/${Date.now()}_${key}`);
+               await uploadBytes(fileRef, file);
+               imageUrls[key] = await getDownloadURL(fileRef);
+             } catch(e) { console.warn("Image upload failed, skipping:", e); }
+          }
+        }
+
+        // 2. Prepare Submission Object
+        const submissionData = {
+          id: orderId,
+          userId: uid,
+          userEmail: userEmail,
+          userName: displayName,
+          device: (document.getElementById('w-brand').value.split(' ')[0] || "") + " " + document.getElementById('w-model').value,
+          deviceType: document.getElementById('w-type').value,
+          brand: document.getElementById('w-brand').value,
+          model: document.getElementById('w-model').value,
+          storage: document.getElementById('w-storage').value,
+          ram: document.getElementById('w-ram').value,
+          year: document.getElementById('w-year').value,
+          condition: document.querySelector('.r-card.active')?.innerText.split('\n')[0] || 'Good',
+          value: document.getElementById('animatedPrice').innerText,
+          estimatedPrice: window.currentEstimatedPrice,
+          description: document.getElementById('w-description').value,
+          images: imageUrls,
+          status: type === 'Accept' ? 'Processing' : 'Completed',
+          actionType: type, // 'Accept' or 'Recycle'
+          date: date,
+          createdAt: serverTimestamp ? serverTimestamp() : new Date().toISOString()
+        };
+
+        // 3. Save to Firestore (if available, with 2-second timeout to prevent hanging)
+        if (db && addDoc) {
+           try {
+             const firestorePromise = addDoc(collection(db, "orders"), submissionData);
+             const timeoutPromise = new Promise((_, reject) => 
+               setTimeout(() => reject(new Error("Firestore write timed out")), 2000)
+             );
+             await Promise.race([firestorePromise, timeoutPromise]);
+             console.log("Saved to Firestore");
+           } catch(e) { 
+             console.warn("Firestore save failed or timed out, falling back to local storage:", e); 
+           }
+        }
+
+        // 4. Save to LocalStorage (Always for fallback and user profile rendering)
+        const existing = JSON.parse(localStorage.getItem('eloop_orders') || '[]');
+        existing.unshift(submissionData);
+        localStorage.setItem('eloop_orders', JSON.stringify(existing));
+
+        // 5. Success Flow
+        if (typeof showNotification === 'function') {
+            showNotification(`✅ Request ${orderId} Submitted Successfully!`, 'success', 5000);
+        } else {
+            alert(`Request ${orderId} Submitted Successfully!`);
+        }
+
+        // Delay navigation to let user see success (2.5 seconds)
+        setTimeout(() => {
+           window.location.href = 'user-profile.html';
+        }, 2500);
+
+      } catch (error) {
+        console.error("Error in submitWizardOrder:", error);
+        alert("Something went wrong: " + error.message);
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    };
+
+  </script>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+
+</html>

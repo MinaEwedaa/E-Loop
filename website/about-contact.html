@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Loop — Smart E-Waste Management</title>
+  <meta name="description" content="E-Loop: The most advanced electronic waste management platform. Recyle, Earn, and Save the Planet.">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+  <script src="js/translations.js"></script>
+  <script src="js/language.js"></script>
+  <link rel="stylesheet" href="style.css">
+
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-minimal.min.css" rel="stylesheet">
+</head>
+<body>
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-logo">
+      <div class="logo-icon-large">♻️</div>
+      <h1>e-loop</h1>
+    </div>
+    <div class="splash-loader"></div>
+  </div>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+  <div id="about-contact" class="page active">
+  <nav class="navbar">
+    <div class="nav-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+      <div class="logo-icon">♻️</div>
+      e-loop
+    </div>
+    <div class="nav-links">
+      <a href="index.html" data-t="home">Home</a>
+      <a href="ai-scanner.html" data-t="aiScanner">AI Scanner</a>
+      <a href="sell-device.html" data-t="sell">Sell Device</a>
+      <a href="user-profile.html" data-t="profile">My Profile</a>
+      <a href="device-tracking.html" data-t="trackDevice">Track Device</a>
+      <a href="recycling-center.html" data-t="recycling">Recycling center</a>
+      <a href="about-contact.html" style="color: var(--g-primary); font-weight: 700;" data-t="about">About & Contact</a>
+      <a href="company-registration.html" data-t="forBusiness">For Business</a>
+    </div>
+    <div class="nav-actions">
+      <div class="user-auth-wrapper">
+        <button class="btn-nav-cta" onclick="if(typeof openAuthModal === 'function') { openAuthModal(); } else { window.location.href='index.html?page=auth-page'; }" data-t="signin">Login / Sign Up</button>
+      </div>
+      <button class="btn-lang" onclick="if(typeof toggleLanguage === 'function') toggleLanguage()"><i class="fas fa-globe"></i> <span class="btn-lang-text">AR</span></button>
+    </div>
+  </nav>
+
+    <!-- HERO SECTION -->
+    <section class="about-hero" data-aos="fade-up">
+      <div class="hero-content">
+        <div class="hero-badge" data-t="aboutBadge"> Egypt's First AI-Powered E-Waste Platform</div>
+        <h1 class="hero-title" data-t="aboutTitle">Our Future is <em>Green</em></h1>
+        <p class="hero-subtitle" data-t="aboutSub">Leading Egypt's e-waste revolution with smart technology and certified partners</p>
+        <button class="hero-cta" data-t="joinMission">Join Our Mission</button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number" data-target="50000">0</span>
+          <span class="stat-label" data-t="devicesRecycled">Devices Recycled</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="100">0</span>
+          <span class="stat-label" data-t="certifiedCenters">Certified Centers</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="95">0</span>
+          <span class="stat-label" data-t="recoveryRate">Recovery Rate %</span>
+        </div>
+      </div>
+
+      <!-- Floating recycling icons -->
+      <div class="floating-icons">
+        <div class="float-icon icon-1"></div>
+        <div class="float-icon icon-2"></div>
+        <div class="float-icon icon-3"></div>
+        <div class="float-icon icon-4"></div>
+      </div>
+    </section>
+
+    <!-- MAIN CONTENT AREA -->
+    <section class="about-main" data-aos="fade-up">
+      <div class="container">
+        <div class="content-grid">
+
+          <!-- LEFT COLUMN - ABOUT SECTION -->
+          <div class="about-column">
+
+            <!-- MISSION STATEMENT -->
+            <div class="about-card mission-card">
+              <div class="card-icon">
+                <i class="fas fa-leaf"></i>
+              </div>
+              <h2 data-t="missionTitle">Our Mission</h2>
+              <p data-t="missionDesc">To revolutionize e-waste management in Egypt through AI-powered technology, creating a sustainable
+                future while rewarding responsible recycling.</p>
+            </div>
+
+            <!-- KEY FEATURES GRID -->
+            <div class="features-section">
+              <h2 data-t="whyChoose">Why Choose E-Loop?</h2>
+              <div class="features-grid">
+                <div class="feature-item">
+                  <div class="feature-icon">AI</div>
+                  <h3 data-t="smartPricing">Smart Pricing</h3>
+                  <p data-t="smartPricingDesc">AI-powered device valuation for fair pricing</p>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon">Secure</div>
+                  <h3 data-t="dataSecurity">Data Security</h3>
+                  <p data-t="dataSecurityDesc">Complete data destruction guaranteed</p>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon">Eco</div>
+                  <h3 data-t="zeroWaste">Zero Waste</h3>
+                  <p data-t="zeroWasteDesc">100% environmentally responsible recycling</p>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon">Reward</div>
+                  <h3 data-t="earnRewards">Earn Rewards</h3>
+                  <p data-t="earnRewardsDesc">Get rewarded for every device recycled</p>
+                </div>
+              </div>
+            </div>
+
+
+
+            <!-- IMPACT SECTION -->
+            <div class="about-impact-section">
+              <h2 data-t="impactTitle">Our Environmental <em>Impact</em></h2>
+              <div class="about-impact-stats">
+                <div class="about-impact-stat">
+                  <div class="about-impact-number">250 tons</div>
+                  <div class="about-impact-label" data-t="tonsRecycledLabel">E-Waste Recycled</div>
+                </div>
+                <div class="about-impact-stat">
+                  <div class="about-impact-number">1,200 trees</div>
+                  <div class="about-impact-label" data-t="treesSavedLabel">Trees Saved</div>
+                </div>
+                <div class="about-impact-stat">
+                  <div class="about-impact-number">85%</div>
+                  <div class="about-impact-label" data-t="carbonReductionLabel">Carbon Reduction</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CERTIFICATIONS SECTION -->
+            <div class="certifications-section">
+              <h2 data-t="certTitle">Certifications & Partnerships</h2>
+              <div class="cert-grid">
+                <div class="cert-item">
+                  <div class="cert-icon">🏆</div>
+                  <h4 data-t="isoCertified">ISO Certified</h4>
+                  <p data-t="isoCertifiedDesc">International standards for environmental management</p>
+                </div>
+                <div class="cert-item">
+                  <div class="cert-icon">🤝</div>
+                  <h4 data-t="govApproved">Government Approved</h4>
+                  <p data-t="govApprovedDesc">Authorized by Egyptian Ministry of Environment</p>
+                </div>
+                <div class="cert-item">
+                  <div class="cert-icon">🌍</div>
+                  <h4 data-t="globalPartner">Global Partner</h4>
+                  <p data-t="globalPartnerDesc">Connected to worldwide recycling networks</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN - CONTACT SECTION -->
+          <div class="contact-column">
+
+            <!-- PRIMARY CONTACT FORM -->
+            <div class="contact-form-card">
+              <h3 data-t="getInTouch">Get in Touch</h3>
+              <p data-t="contactSub">Have questions? We're here to help you go green.</p>
+
+              <form class="contact-form" onsubmit="event.preventDefault(); submitContactForm(this);">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label data-t="fullName">Full Name *</label>
+                    <input type="text" name="name" placeholder="John Doe" required>
+                  </div>
+                  <div class="form-group">
+                    <label data-t="emailAddress">Email Address *</label>
+                    <input type="email" name="email" placeholder="john@example.com" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label data-t="phoneNumber">Phone Number</label>
+                  <input type="tel" name="phone" placeholder="+20 10 1234 5678">
+                </div>
+
+                <div class="form-group">
+                  <label data-t="subject">Subject *</label>
+                  <select name="subject" required>
+                    <option value="" data-t="selectTopic">Select a topic</option>
+                    <option value="partnership">Partnership Inquiry</option>
+                    <option value="recycling">Recycling Question</option>
+                    <option value="technical">Technical Support</option>
+                    <option value="media">Media & Press</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label data-t="message">Message *</label>
+                  <textarea name="message" placeholder="Tell us how we can help..." rows="4" required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                  <span data-t="sendMessage">Send Message</span>
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </form>
+            </div>
+
+            <!-- ALTERNATIVE CONTACT METHODS -->
+            <div class="contact-methods">
+              <h4 data-t="otherWays">Other Ways to Reach Us</h4>
+
+              <div class="contact-item">
+                <div class="contact-icon">
+                  <i class="fas fa-phone"></i>
+                </div>
+                <div class="contact-info">
+                  <h5 data-t="callUs">Call Us</h5>
+                  <p>+20 2 1234 5678</p>
+                  <small>Sun-Thu: 9AM-6PM</small>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <div class="contact-icon">
+                  <i class="fas fa-envelope"></i>
+                </div>
+                <div class="contact-info">
+                  <h5 data-t="emailUs">Email Us</h5>
+                  <p>info@eloop-egypt.com</p>
+                  <small>24-48 hour response</small>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <div class="contact-icon">
+                  <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="contact-info">
+                  <h5 data-t="visitUs">Visit Us</h5>
+                  <p>Smart Village, Cairo</p>
+                  <small>By appointment only</small>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <div class="contact-icon">
+                  <i class="fab fa-whatsapp"></i>
+                </div>
+                <div class="contact-info">
+                  <h5 data-t="whatsapp">WhatsApp</h5>
+                  <p>+20 10 1234 5678</p>
+                  <small>Instant support</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- SOCIAL MEDIA -->
+            <div class="social-section">
+              <h4 data-t="followUs">Follow Our Green Journey</h4>
+              <div class="social-links">
+                <a href="https://www.facebook.com/share/17VopqeTha/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="social-link">
+                  <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://x.com/eloop62735" target="_blank" rel="noopener noreferrer" class="social-link">
+                  <i class="fab fa-twitter"></i>
+                </a>
+                <a href="https://www.instagram.com/eloop.platform?igsh=MThiNTJta2doZXE3" target="_blank" rel="noopener noreferrer" class="social-link">
+                  <i class="fab fa-instagram"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand-logo">
+            <div class="logo-icon">♻️</div> e-loop
+          </div>
+          <p class="footer-brand-desc" data-t="footerDesc">Egypt's first AI-powered e-waste management platform —
+            connecting users with
+            certified recycling companies for a greener tomorrow.</p>
+          <div class="footer-social">
+            <a href="https://x.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn">𝕏</a>
+            
+            <a href="https://www.facebook.com/eloopegypt" target="_blank" rel="noopener noreferrer" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+            
+          </div>
+        </div>
+                <div class="footer-col">
+          <h4 data-t="platform">Platform</h4>
+          <ul>
+            <li><a href="landing.html" data-t="howLabel">How It Works</a></li>
+            <li><a href="sell-device.html" data-t="smartPricing">AI Pricing</a></li>
+            <li><a href="recycling-center.html" data-t="recycling">Drop-off Map</a></li>
+            <li><a href="landing.html" data-t="earnRewards">Rewards</a></li>
+            <li><a href="device-tracking.html">Order Tracking</a></li>
+          </ul>
+        </div>
+                <div class="footer-col">
+          <h4 data-t="company">Company</h4>
+          <ul>
+            <li><a href="about-contact.html">About E-Loop</a></li>
+            <li><a href="landing.html">Our Partners</a></li>
+            <li><a href="landing.html">Careers</a></li>
+            <li><a href="landing.html">Press & Media</a></li>
+          </ul>
+        </div>
+                <div class="footer-col">
+          <h4 data-t="support">Support</h4>
+          <ul>
+            <li><a href="about-contact.html">Help Center</a></li>
+            <li><a href="about-contact.html" data-t="about">Contact Us</a></li>
+            <li><a href="landing.html">Privacy Policy</a></li>
+            <li><a href="landing.html">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 E-Loop</p>
+        
+        <p data-t="madeWith">Made with 💚 for a greener Egypt</p>
+      </div>
+    </footer>
+  </div>
+  <div id="notification-toast"></div>
+  <!-- Firebase Compat Scripts for local file:// support -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-loader.js"></script>
+  <script src="shared.js"></script>
+  <script src="shared-nav.js"></script>
+
+  <script>
+    // Force splash screen to hide even if external JS fails (especially for file:// protocol)
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => { splash.remove(); document.body.style.overflow = ''; }, 600);
+        }
+      }, 2000);
+    });
+  </script>
+
+
+  <script>
+    // Emergency splash hide for file:// and slow loads
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log("DOM Loaded - starting splash timer");
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.classList.add('hidden');
+          setTimeout(() => { 
+            if(splash.parentNode) splash.remove(); 
+            document.body.style.overflow = ''; 
+          }, 600);
+        }
+      }, 2000);
+    });
+  </script>
+
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>
+
+
